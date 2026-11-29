@@ -44,7 +44,7 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 /* daily header: the three layers */
 .dhead{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .8s ease}
 .dhead.on{opacity:1}
-.hs{position:absolute;border:1.3px solid var(--c);background:#fff;transition:background .9s ease,border-color .9s ease,transform .9s var(--sm)}
+.hs{position:absolute;pointer-events:auto;cursor:pointer;border:1.3px solid var(--c);background:#fff;transition:background .9s ease,border-color .9s ease,transform .9s var(--sm)}
 .hs.on{background:var(--c)}
 .hs.c{left:47px;top:51px;width:78px;height:78px;border-radius:50%;--c:var(--K)}
 .hs.s{left:148px;top:51px;width:78px;height:78px;border-radius:14px;--c:var(--Y)}
@@ -774,7 +774,19 @@ function paintBoxes(){
   [w,r].forEach(b=>{if(b.dataset.hold){b.textContent=b.dataset.hold;b.classList.toggle('f',b.dataset.holdF==='1');}});
   $('#hsq').classList.toggle('on',!!S.symDone);
 }
-HOOK.sym=()=>{$('#hc').classList.toggle('on',!!S.lifeDone);paintBoxes();};
+HOOK.sym=()=>{S.symSeen=true;$('#hc').classList.toggle('on',!!S.lifeDone);paintBoxes();};
+/* the three shapes at the top are also the navigation: circle = lifestyle, square = symptoms, diamond = connection */
+function navTo(id){
+  if(busy||dialog||qOpen)return;
+  const cur=stack[stack.length-1];if(cur===id)return;
+  if(id==='sym'&&!S.symSeen){toast('Finish your lifestyle first');return;}
+  if(id==='conn'&&!S.connSeen){toast('Add your symptoms first');return;}
+  const i=stack.indexOf('life');const base=i>=0?stack.slice(0,i+1):[...stack,'life'];
+  const order=['life','sym','conn'];const ti=order.indexOf(id),ci=order.indexOf(cur);
+  stack=id==='life'?base:id==='sym'?[...base,'sym']:[...base,'sym','conn'];
+  show(id,ci>=0&&ti>ci?'fwd':'back');
+}
+$('#hc').onclick=()=>navTo('life');$('#hsq').onclick=()=>navTo('sym');$('#hd').onclick=()=>navTo('conn');
 async function boxToGrid(boxId,screen){
   if(busy)return;const bx=$(boxId);const m=document.createElement('div');m.className='morph';
   m.style.cssText=`left:${bx.offsetLeft}px;top:${bx.offsetTop}px;width:${bx.offsetWidth}px;height:${bx.offsetHeight}px`;ph.appendChild(m);
@@ -940,7 +952,7 @@ function stand(k,s){const a=S.ans,au=S.auto,g=PAIN.has(s)?'pain':s;
 function relFor(s){return(CAND[PAIN.has(s)?'pain':s]||[]).filter(k=>stand(k,s));}
 function whyFor(k,s){return WHY[k+'|'+(PAIN.has(s)?'pain':s)]||null;}
 function mk(cls,html){const e=document.createElement('div');e.className='pc '+cls;if(html)e.innerHTML=html;$('#pat').appendChild(e);return e;}
-HOOK.conn=()=>{
+HOOK.conn=()=>{S.connSeen=true;
   $('#pat').innerHTML='';
   const syms=[...S.where,...S.react];
   PAT={syms,sym:{},life:{},dia:[],fill:[]};
