@@ -514,7 +514,7 @@ async function boxToGrid(boxId,screen){
 }
 $('#boxW').onclick=()=>boxToGrid('#boxW','where');
 $('#boxR').onclick=()=>boxToGrid('#boxR','react');
-$('#sCont').onclick=()=>{if(S.where.size||S.react.size)go('strength');else go('conn');};
+$('#sCont').onclick=()=>go('conn');
 
 function buildGrid(el,items,set,extra){
   el.innerHTML='';
