@@ -101,6 +101,7 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 .bub{position:absolute;width:95px;height:95px;margin:-47.5px 0 0 -47.5px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.25;cursor:pointer;user-select:none;
   transition:left 1.2s var(--sm),top 1.2s var(--sm),width 1.2s var(--sm),height 1.2s var(--sm),margin 1.2s var(--sm),background .7s ease,border-color .7s ease,opacity .7s ease,transform 1.2s var(--sm)}
 .bub.f{background:var(--K);border-color:var(--K)}
+#bubs.sm .bub{width:84px;height:84px;margin:-42px 0 0 -42px;font-size:12.5px}
 .bub.gone{opacity:0;pointer-events:none}
 .bub.big{width:150px;height:150px;margin:-75px 0 0 -75px;font-size:16px;cursor:default}
 .bub span{transition:opacity .4s ease;padding:0 10px}
@@ -116,6 +117,7 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
   transition:background .8s ease,border-color .8s ease,opacity .6s ease,color .7s ease}
 .box.f{background:var(--Y);border-color:var(--Y)}
 .grid{position:absolute;left:30px;top:307px;width:330px;display:grid;grid-template-columns:repeat(3,105px);gap:7px}
+.grid.dense .tile{height:80px}
 .tile{height:105px;border-radius:10px;border:1px solid var(--ink);background:#fff;padding:10px;font-size:14px;display:flex;align-items:flex-end;cursor:pointer;user-select:none;
   opacity:0;transform:scale(.94);transition:opacity .7s ease,transform .8s var(--out),background .45s ease,border-color .45s ease}
 .on .tile.in,.tile.in{opacity:1;transform:none}
@@ -140,7 +142,12 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 
 /* connection = the pattern: circles = lifestyle, squares = symptoms, diamonds = connections */
 :root{--Kf:#FCE5ED;--Yf:#FDF4D3;--Gf:#DBE5D5;--Ef:#F3F3F3}
-#pat{position:absolute;inset:0}
+#pat{position:absolute;inset:0;pointer-events:none}
+#pat .pc{pointer-events:auto}
+#pat .pc.hid,#pat .pc.e,#pat .pc.d:not(.on){pointer-events:none}
+.ccap{position:absolute;left:30px;right:30px;top:640px;display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.3;min-height:40px;transition:opacity .35s ease}
+.ccap svg{width:26px;height:26px;flex:none}
+.ccap small{display:block;color:#8a8a8a;font-size:12px}
 .pc{position:absolute;width:72px;height:72px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;line-height:1.15;padding:4px;color:#a3a3a3;user-select:none;
   transition:left 1.4s var(--sm),top 1.4s var(--sm),background .9s ease,color .9s ease,opacity .9s ease,transform 1.4s var(--sm)}
 .pc.c{border-radius:50%;background:var(--Kf)}.pc.c.on{background:var(--K);color:#111}
@@ -295,9 +302,10 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 
   <!-- connection: the pattern -->
   <section class="scr" data-id="conn" id="conn">
-    <button class="back" data-back aria-label="Back" style="position:absolute;left:30px;top:78px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7H2M6.5 2.5 2 7l4.5 4.5"/></svg></button>
+    <button class="back" id="cBack" data-back aria-label="Back" style="position:absolute;left:30px;top:78px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7H2M6.5 2.5 2 7l4.5 4.5"/></svg></button>
     <p class="dt" style="top:124px" id="connT">Tap a square to see what connects.</p>
     <div id="pat"></div>
+    <div class="ccap" id="ccap"></div>
     <div class="chint" id="chint" style="display:none"></div>
     <button class="btn pri low" id="cDone">Done</button>
   </section>
@@ -346,10 +354,21 @@ const LIFE={ /* auto = from the phone; ask = she adds it */
   act:{q:'Did you do the exercises from your physio?',ask:'Physical<br>activity',name:'Physio exercise',
     o:[['Full routine','Regular<br>Exercise'],['Part of it','Some<br>exercise'],['Not today','No exercise<br>today']]},
   meals:{q:'How many meals did you have today?',ask:'Add your<br>meals',name:'Meals',
-    o:[['1','1<br>meal'],['2','2<br>meals'],['3','3<br>meals'],['4+','4+<br>meals']]}
+    o:[['1','1<br>meal'],['2','2<br>meals'],['3','3<br>meals'],['4+','4+<br>meals']]},
+  /* only asked when she said she lives with a related condition */
+  salt:{q:'Did you have extra salt today?',ask:'Add your<br>salt',name:'Salt',
+    o:[['No extra salt','No extra<br>salt'],['Salty food','Salty<br>food'],['Salt tablets or electrolytes','Salt<br>tablets']]},
+  stress:{q:'How stressful was your day?',ask:'Your stress<br>today?',name:'Stress',
+    o:[['Calm','Calm<br>day'],['Some stress','Some<br>stress'],['Very stressful','Very<br>stressful']]},
+  sensory:{q:'Did you have sensory overload today?',ask:'Sensory<br>overload?',name:'Sensory overload',
+    o:[['Not really','No<br>overload'],['A little','Some<br>overload'],['A lot','A lot of<br>overload']]}
 };
+/* which condition brings which extra lifestyle question, and which extra symptoms */
+const COND_LIFE={POTS:['salt'],Anxiety:['stress'],ADHD:['sensory'],Autism:['sensory']};
+const COND_SYM={POTS:['Palpitations'],ADHD:['Brain fog'],Autism:['Brain fog'],Migraine:['Migraine']};
+const condExtra=map=>[...new Set([...(S.cond||[])].flatMap(c=>map[c]||[]))];
 /* positions from the designs (centres) */
-const POS_A={hr:[87,377],heat:[207,410],sleep:[190,517],steps:[237,627],water:[302,336],day:[80,507],act:[309,494],meals:[102,676],cycle:[322,624]};
+const POS_A={hr:[87,377],heat:[207,410],sleep:[190,517],steps:[237,627],water:[302,336],day:[80,507],act:[309,494],meals:[102,676],cycle:[322,624],salt:[214,312],stress:[330,590],sensory:[58,612]};
 const POS_B={heat:[189,335],hr:[95,383],water:[288,383],day:[72,481],meals:[189,465],act:[306,481],sleep:[128,570],steps:[245,578],cycle:[306,600]};
 const WHERE=['Joints','Muscles','Shoulders','Knees','Hips','Arms','Hands','Neck & Jaw'];
 const REACT=['Dizziness','Headache','Bloating','Flushing','Nausea','Itching','Reflux','Fatigue'];
@@ -370,7 +389,7 @@ const WHY={
 };
 let S;
 function fresh(){const r=(a,b)=>a+Math.random()*(b-a);
-  S={auto:{hr:Math.round(r(58,96)),heat:Math.round(r(12,33)),sleep:Math.round(r(9,18))/2,steps:Math.round(r(12,110))/10,cycleDay:1+Math.floor(r(0,28))},track:{steps:0,hr:0,sleep:1,weather:0},gender:null,cycle:null,cond:new Set(),condOther:[],ans:{},where:new Set(),react:new Set(),strength:{},extraW:[],extraR:[],focus:null};}
+  S={auto:{hr:Math.round(r(58,96)),heat:Math.round(r(12,33)),sleep:Math.round(r(9,18))/2,steps:Math.round(r(12,110))/10,cycleDay:1+Math.floor(r(0,28))},track:{steps:0,hr:0,sleep:1,weather:0},gender:null,cycle:null,cond:new Set(),condOther:[],ans:{},where:new Set(),react:new Set(),strength:{},extraW:[],extraR:[],focus:null,firstDay:false};S.hist=makeHistory();}
 
 /* ---------------- navigation ---------------- */
 let stack=[],busy=false;
@@ -395,6 +414,21 @@ function back(){if(busy||dialog)return;
 $$('[data-back]').forEach(b=>b.onclick=back);
 
 /* ---------------- pop-ups ---------------- */
+/* two weeks of past days, made up for the prototype, with patterns hidden on purpose:
+   dizziness on days with little water (and on hot days), joint pain 1–2 days after very active days,
+   fatigue after short nights, nausea on days with only one meal, and now and then a symptom with no clear reason. */
+function makeHistory(){const r=(a,b)=>a+Math.random()*(b-a),ri=n=>Math.floor(Math.random()*n),days=[];
+  for(let i=0;i<13;i++)days.push({steps:Math.round(r(15,115))/10,sleep:Math.round(r(9,18))/2,heat:Math.round(r(12,33)),hr:Math.round(r(58,96)),
+    water:ri(4),act:ri(3),day:ri(3),meals:ri(4),syms:new Set()});
+  days.forEach((d,i)=>{const p1=days[i-1],p2=days[i-2],chance=x=>Math.random()<x;
+    if(d.water<=1&&chance(.75))d.syms.add('Dizziness');
+    if(d.heat>=28&&chance(.5))d.syms.add('Dizziness');
+    if(((p1&&p1.steps>=9)||(p2&&p2.steps>=9))&&chance(.7))d.syms.add(chance(.5)?'Joints':'Knees');
+    if(d.act>=1&&chance(.35))d.syms.add('Joints');
+    if(d.sleep<6.5&&chance(.65))d.syms.add('Fatigue');
+    if(d.meals===0&&chance(.5))d.syms.add('Nausea');
+    if(chance(.08))d.syms.add(['Headache','Bloating','Muscles'][ri(3)]);});
+  return days.reverse();/* [0] = yesterday */}
 const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 let dialog=false;
 function ask(o){dialog=true;return new Promise(res=>{const sh=$('#asheet'),sc=$('#scrim');
@@ -495,7 +529,7 @@ function buildConds(){const box=$('#conds');box.innerHTML='';
   nn.onclick=()=>{const was=S.cond.has('None');S.cond.clear();if(!was)S.cond.add('None');buildConds();};box.appendChild(nn);
   $('#kCont').disabled=!S.cond.size;report();}
 HOOK.cond=()=>buildConds();
-const afterCond=()=>go(S.gender==='woman'?'cycle':'life');
+const afterCond=()=>go(S.gender==='woman'||S.gender==='nb'?'cycle':'life');
 $('#kCont').onclick=()=>{if(!busy&&!dialog)afterCond();};
 $('#kSkip').onclick=()=>{if(busy||dialog)return;S.cond.clear();afterCond();};
 $('#cCont').onclick=async()=>{
@@ -553,7 +587,7 @@ function autoLab(k){const a=S.auto;
   return LIFE[k].lab;}
 function bubLabel(k){const L=LIFE[k];if(L.auto)return autoLab(k);const a=S.ans[k];return a!=null?L.o[a][1]:L.ask;}
 function buildBubs(){
-  const box=$('#bubs');box.innerHTML='';
+  const box=$('#bubs');box.innerHTML='';box.classList.toggle('sm',many());
   visibleKeys().forEach(k=>{const b=document.createElement('div');b.className='bub';b.dataset.k=k;b.innerHTML=`<span>${bubLabel(k)}</span>`;
     if(LIFE[k].auto||S.ans[k]!=null)b.classList.add('f');
     b.onclick=()=>{if(qOpen||busy||dialog)return;if(LIFE[k].auto){toast(LIFE[k].name+' · '+(LIFE[k].src||'from your phone'));return;}openQ(k);};
@@ -561,11 +595,19 @@ function buildBubs(){
   layoutBubs(progPos(),true);
 }
 /* scattered at first; every answer pulls the bubbles a step closer to the circle */
-const ASK=['water','day','act','meals'];
+const askKeys=()=>['water','day','act','meals',...condExtra(COND_LIFE)];
 const TRACKKEY={hr:'hr',heat:'weather',sleep:'sleep',steps:'steps'};
-const visibleKeys=()=>Object.keys(POS_A).filter(k=>k==='cycle'?S.cycle==='app':(!LIFE[k].auto||S.track[TRACKKEY[k]]));
+const visibleKeys=()=>Object.keys(POS_A).filter(k=>k==='cycle'?S.cycle==='app':['salt','stress','sensory'].includes(k)?askKeys().includes(k):(!LIFE[k].auto||S.track[TRACKKEY[k]]));
 /* the finished circle: meals in the middle, the rest evenly around it, in the order of the design */
-function ringPos(){const vk=visibleKeys(),R0=Math.max(122,Math.ceil(MIN_D/(2*Math.sin(Math.PI/Math.max(3,vk.length-1))))+3),C0=[189,462+(R0-122)*.5];
+function clusterPos(ref){ref=ref||POS_A;/* honeycomb, closest to the middle first, then each bubble takes the nearest free place */
+  const vk=visibleKeys(),C0=[189,480],cells=[];
+  for(let r=-3;r<=3;r++)for(let c=-3;c<=3;c++){const x=C0[0]+c*97+(r%2?48.5:0),y=C0[1]+r*84;if(x>=72&&x<=318&&y>=310&&y<=660)cells.push([x,y]);}
+  cells.sort((a,b)=>Math.hypot(a[0]-C0[0],a[1]-C0[1])-Math.hypot(b[0]-C0[0],b[1]-C0[1]));
+  const use=cells.slice(0,vk.length),P={},left=[...vk];
+  use.sort((a,b)=>Math.hypot(b[0]-C0[0],b[1]-C0[1])-Math.hypot(a[0]-C0[0],a[1]-C0[1])).forEach(cell=>{
+    let bi=0,bd=1e9;left.forEach((k,i)=>{const d=Math.hypot(ref[k][0]-cell[0],ref[k][1]-cell[1]);if(d<bd){bd=d;bi=i;}});P[left[bi]]=cell;left.splice(bi,1);});
+  return P;}
+function ringPos(){if(many())return clusterPos();const vk=visibleKeys(),R0=Math.max(122,Math.ceil(MIN_D/(2*Math.sin(Math.PI/Math.max(3,vk.length-1))))+3),C0=[189,462+(R0-122)*.5];
   /* the bubble that starts closest to the middle takes the centre, so nothing has to swap */
   const mid=vk.reduce((m,k)=>Math.hypot(POS_A[k][0]-C0[0],POS_A[k][1]-C0[1])<Math.hypot(POS_A[m][0]-C0[0],POS_A[m][1]-C0[1])?k:m,vk[0]);
   const keys=vk.filter(k=>k!==mid);
@@ -576,10 +618,12 @@ function ringPos(){const vk=visibleKeys(),R0=Math.max(122,Math.ceil(MIN_D/(2*Mat
     keys.forEach((k,i)=>{const a=off+i*2*Math.PI/n;P[k]=[C0[0]+R0*Math.cos(a),C0[1]+R0*Math.sin(a)];c+=Math.hypot(P[k][0]-POS_A[k][0],P[k][1]-POS_A[k][1])**2;});
     if(c<bc){bc=c;best=P;}}
   return best;}
-const progress=()=>ASK.filter(k=>S.ans[k]!=null).length/ASK.length;
+const progress=()=>{const a=askKeys();return a.filter(k=>S.ans[k]!=null).length/a.length;};
 /* where the bubbles are at a given amount of answers (0..1), never on top of each other */
-const MIN_D=103;                                  /* bubble 95 + a little air */
-function resolve(P){const ks=Object.keys(P);
+const many=()=>visibleKeys().length>9;
+let MIN_D=103;                                    /* bubble 95 + a little air (92 for the smaller bubbles) */
+const bubR=()=>many()?42:47.5;
+function resolve(P){MIN_D=many()?97:103;const ks=Object.keys(P);
   for(let it=0;it<80;it++){let moved=false;
     for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const a=P[ks[i]],b=P[ks[j]];
       let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d>=MIN_D)continue;
@@ -591,33 +635,38 @@ function resolve(P){const ks=Object.keys(P);
 function posAt(t){const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,P={};
   const B=ringPos();visibleKeys().forEach(k=>{const a=POS_A[k],b=B[k];P[k]=[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];});return resolve(P);}
 let CUR=null,CURt=-1;
-function progPos(){return clone(levels()[Math.round(progress()*4)]);}
+function progPos(){return clone(levels()[Math.round(progress()*askKeys().length)]);}
 /* ---- the puzzle: five resting layouts (0,1,2,3,4 answers), worked out once so they never overlap ---- */
 const clone=P=>{const c={};for(const k in P)c[k]=[P[k][0],P[k][1]];return c;};
 let LV=null,LVkey='';
 function levels(){
-  const key=visibleKeys().join(',');if(LV&&LVkey===key)return LV;
+  const key=visibleKeys().join(',')+'|'+askKeys().length;if(LV&&LVkey===key)return LV;
   const out=[resolve(posAt(0))];let prev=clone(out[0]);
-  for(let L=1;L<=4;L++){const t0=(L-1)/4,t1=L/4,N=24;
+  const NL=askKeys().length;
+  for(let L=1;L<=NL;L++){const t0=(L-1)/NL,t1=L/NL,N=24;
     const tgt=t=>{const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,B=ringPos(),P={};for(const k in prev){const a=POS_A[k],b=B[k];P[k]=[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];}return P;};
     for(let i=1;i<=N;i++){const A=tgt(t0+(t1-t0)*(i-1)/N),Bt=tgt(t0+(t1-t0)*i/N),P={};
       for(const k in prev)P[k]=[prev[k][0]+Bt[k][0]-A[k][0],prev[k][1]+Bt[k][1]-A[k][1]];prev=resolve(P);}
-    if(L===4){const ring=ringPos();for(let i=0;i<30;i++){const P={};for(const k in prev)P[k]=[prev[k][0]+(ring[k][0]-prev[k][0])*.25,prev[k][1]+(ring[k][1]-prev[k][1])*.25];prev=resolve(P);}prev=ring;}
+    if(L===NL){
+      if(many()){/* many bubbles: settle into a round cluster, re-choosing places as they go, and keep where they end (no snapping) */
+        for(let i=0;i<40;i++){const ring=clusterPos(prev),P={};for(const k in prev)P[k]=[prev[k][0]+(ring[k][0]-prev[k][0])*.2,prev[k][1]+(ring[k][1]-prev[k][1])*.2];prev=resolve(P);}}
+      else{const ring=ringPos();for(let i=0;i<30;i++){const P={};for(const k in prev)P[k]=[prev[k][0]+(ring[k][0]-prev[k][0])*.25,prev[k][1]+(ring[k][1]-prev[k][1])*.25];prev=resolve(P);}prev=ring;}}
     out.push(clone(prev));}
   LV=out;LVkey=key;return LV;
 }
 /* one bubble's journey: lifted a little (smaller), along a soft curve, set down in its new place */
 const PZ={D:1100,GAP:110,LIFT:.12,ARC:.18};
+const lift=()=>0;   /* no shrinking while moving: movement only */
 function journey(from,to){const dx=to[0]-from[0],dy=to[1]-from[1],d=Math.hypot(dx,dy)||1,a=Math.min(18,d*PZ.ARC);
   return{from,to,ctrl:[(from[0]+to[0])/2-dy/d*a,(from[1]+to[1])/2+dx/d*a],d};}
 const ez=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
 const at=(j,p)=>{const e=ez(p),u=1-e;return[u*u*j.from[0]+2*u*e*j.ctrl[0]+e*e*j.to[0],u*u*j.from[1]+2*u*e*j.ctrl[1]+e*e*j.to[1]];};
-function journeyS(from,to,sign){const j=journey(from,to);if(sign<0){j.ctrl=[from[0]+to[0]-j.ctrl[0],from[1]+to[1]-j.ctrl[1]];}return j;}
+function journeyS(from,to,sign){const j=journey(from,to),mx=(from[0]+to[0])/2,my=(from[1]+to[1])/2;j.ctrl=[mx+(j.ctrl[0]-mx)*sign,my+(j.ctrl[1]-my)*sign];return j;}
 function gapOf(P){let worst=1e9;
   for(let t=0;t<=P.total+20;t+=16){const pos={},sc={};
-    P.ks.forEach(k=>{const j=P.js[k],p=Math.min(1,Math.max(0,(t-P.delay[k])/PZ.D));pos[k]=j.d<=1?j.to:at(j,p);sc[k]=j.d<=1?1:1-PZ.LIFT*Math.sin(Math.PI*ez(p));});
+    P.ks.forEach(k=>{const j=P.js[k],p=Math.min(1,Math.max(0,(t-P.delay[k])/PZ.D));pos[k]=j.d<=1?j.to:at(j,p);sc[k]=j.d<=1?1:1-lift()*Math.sin(Math.PI*ez(p));});
     for(let a=0;a<P.ks.length;a++)for(let b=a+1;b<P.ks.length;b++){const A=P.ks[a],B=P.ks[b];
-      worst=Math.min(worst,Math.hypot(pos[A][0]-pos[B][0],pos[A][1]-pos[B][1])-47.5*(sc[A]+sc[B]));}}
+      worst=Math.min(worst,Math.hypot(pos[A][0]-pos[B][0],pos[A][1]-pos[B][1])-bubR()*(sc[A]+sc[B]));}}
   return worst;}
 const PLANS={};
 function plan(A,B){
@@ -628,26 +677,27 @@ function plan(A,B){
     order.forEach((k,i)=>delay[k]=i*gap);return{ks,js,delay,total:order.length?(order.length-1)*gap+PZ.D:0};};
   const byDist=[...mv].sort((a,b)=>Math.hypot(B[b][0]-A[b][0],B[b][1]-A[b][1])-Math.hypot(B[a][0]-A[a][0],B[a][1]-A[a][1]));
   let best=null,bg=-1e9;
-  for(let tries=0;tries<500&&bg<4;tries++){
+  for(let tries=0;tries<400&&bg<4;tries++){
     const order=tries===0?byDist:tries===1?[...byDist].reverse():[...mv].sort(()=>rnd()-.5);
-    const signs={};mv.forEach(k=>signs[k]=tries<2?1:(rnd()<.5?1:-1));
-    const gap=[110,160,220][tries%3];
+    const signs={};mv.forEach(k=>signs[k]=tries<2?1:[1,-1,2.2,-2.2,0][Math.floor(rnd()*5)]);
+    const gap=[110,180,300,450][tries%4];
     const P=make(order,signs,gap),g=gapOf(P);if(g>bg){bg=g;best=P;}}
   best.gap=bg;PLANS[id]=best;return best;}
 function animateBubs(t0,t1){
-  const L=levels(),A=L[Math.round(t0*4)],B=L[Math.round(t1*4)],P=plan(A,B);
+  const L=levels(),A=L[Math.round(t0*askKeys().length)],B=L[Math.round(t1*askKeys().length)],P=plan(A,B);
   $$('.bub').forEach(b=>{const k=b.dataset.k,j=P.js[k];if(!j)return;
     b.style.transition='background .7s ease,border-color .7s ease,opacity .7s ease';
     b.style.left=j.to[0]+'px';b.style.top=j.to[1]+'px';
     if(j.d<=1){b.style.transition='';return;}
-    const kf=[];for(let i=0;i<=20;i++){const p=i/20,q=at(j,p);kf.push({left:q[0]+'px',top:q[1]+'px',scale:String(1-PZ.LIFT*Math.sin(Math.PI*ez(p)))});}
+    const kf=[];for(let i=0;i<=20;i++){const p=i/20,q=at(j,p);kf.push({left:q[0]+'px',top:q[1]+'px',scale:String(1-lift()*Math.sin(Math.PI*ez(p)))});}
     b.animate(kf,{duration:PZ.D,delay:P.delay[k],easing:'linear',fill:'backwards'}).finished.then(()=>{b.style.transition='';});});
   CUR=clone(B);CURt=t1;return P;
 }
 function layoutBubs(P,instant){$$('.bub').forEach(b=>{if(!P[b.dataset.k])return;const [x,y]=P[b.dataset.k];if(instant){b.style.transition='none';}b.style.left=x+'px';b.style.top=y+'px';if(instant){void b.offsetWidth;b.style.transition='';}});}
-const allAnswered=()=>['water','day','act','meals'].every(k=>S.ans[k]!=null);
+const allAnswered=()=>askKeys().every(k=>S.ans[k]!=null);
 HOOK.life=(dir)=>{
-  $('#hc').classList.toggle('on',allAnswered());
+  $('#hc').classList.toggle('on',!!S.lifeDone);
+  {const L=levels();for(let i=0;i<L.length-1;i++)setTimeout(()=>plan(L[i],L[i+1]),2500+i*120);}
   if(dir==='fwd'||!$('#bubs').children.length){buildBubs();
     $$('.bub').forEach((b,i)=>setTimeout(()=>{b.style.opacity='';b.style.transform='';},450+i*140));}
   else{const P=progPos();$$('.bub').forEach((b,i)=>{b.classList.remove('gone');const [x,y]=P[b.dataset.k];b.style.left=x+'px';b.style.top=y+'px';setTimeout(()=>{b.style.opacity='';b.style.transform='';},200+i*90);});}
@@ -670,12 +720,11 @@ async function pick(k,i,r){
   await wait(450);sp.style.opacity=0;
   await wait(400);sp.innerHTML=bubLabel(k);sp.style.opacity=1;b.classList.add('f');
   await wait(700);if(progress()!==t0)animateBubs(t0,progress());
-  if(allAnswered()){await wait(1400);const hc=$('#hc');hc.classList.add('on','pulse');setTimeout(()=>hc.classList.remove('pulse'),900);}
 }
 function closeQ(){qOpen=null;$('#qsheet').classList.remove('on');$('#scrim').classList.remove('on');$$('.bub').forEach(b=>b.classList.remove('pick'));}
 $('#lCont').onclick=async()=>{
   if(busy||qOpen||dialog)return;
-  const missing=ASK.filter(k=>S.ans[k]==null);
+  const missing=askKeys().filter(k=>S.ans[k]==null);
   if(missing.length){
     const r=await ask({title:'Your day is not complete yet',text:'You haven’t added '+andList(missing.map(k=>LIFE[k].name.toLowerCase()))+'. Lived can only connect what it knows.',primary:'Add '+(missing.length>1?'them':'it'),secondary:'Continue anyway'});
     if(r==='p'){openQ(missing[0]);return;}
@@ -702,7 +751,7 @@ $('#lCont').onclick=async()=>{
     const landed=new Promise(res=>{big.addEventListener('transitionend',e=>{if(e.propertyName==='width')res();});setTimeout(res,3000);});
     Object.assign(big.style,{left:hx+'px',top:hy+'px',width:'78px',height:'78px',margin:'-39px 0 0 -39px'});
     await landed;
-    hc.style.transition='none';hc.classList.add('on');void hc.offsetWidth;hc.style.transition='';
+    hc.style.transition='none';hc.classList.add('on');void hc.offsetWidth;hc.style.transition='';S.lifeDone=true;
     big.remove();hc.classList.add('pulse');setTimeout(()=>hc.classList.remove('pulse'),900);
     await wait(500);$$('.bub').forEach(b=>b.style.transition='');$$('.bub span').forEach(sp=>sp.style.opacity='');
   }else{$$('.bub').forEach((b,i)=>setTimeout(()=>{b.style.opacity=0;},i*60));await wait(900);}
@@ -716,11 +765,10 @@ function paintBoxes(){
   w.textContent=S.where.size?listOf(S.where):'Where in the body you feel pain?';
   r.textContent=S.react.size?listOf(S.react):'How is your body reacting to it?';
   w.classList.toggle('f',!!S.where.size);r.classList.toggle('f',!!S.react.size);
-  const both=S.where.size&&S.react.size;const sq=$('#hsq');
-  if(both&&!sq.classList.contains('on')){sq.classList.add('on','pulse');setTimeout(()=>sq.classList.remove('pulse'),800);}
-  if(!both)sq.classList.remove('on');
+  [w,r].forEach(b=>{if(b.dataset.hold){b.textContent=b.dataset.hold;b.classList.toggle('f',b.dataset.holdF==='1');}});
+  $('#hsq').classList.toggle('on',!!S.symDone);
 }
-HOOK.sym=()=>{$('#hc').classList.toggle('on',allAnswered());paintBoxes();};
+HOOK.sym=()=>{$('#hc').classList.toggle('on',!!S.lifeDone);paintBoxes();};
 async function boxToGrid(boxId,screen){
   if(busy)return;const bx=$(boxId);const m=document.createElement('div');m.className='morph';
   m.style.cssText=`left:${bx.offsetLeft}px;top:${bx.offsetTop}px;width:${bx.offsetWidth}px;height:${bx.offsetHeight}px`;ph.appendChild(m);
@@ -729,13 +777,68 @@ async function boxToGrid(boxId,screen){
 }
 $('#boxW').onclick=()=>boxToGrid('#boxW','where');
 $('#boxR').onclick=()=>boxToGrid('#boxR','react');
+/* all three shapes come down: the screen clears first, the diamond fills, and circle, square and diamond
+   travel together into the middle, where the pattern will grow out of them */
+const LAND={c:[117,424],s:[195,424],d:[273,424]};   /* centres in the pattern: left, middle, right */
+let PEND=null;
+async function shapesDown(){
+  const sym=scr('sym'),hc=$('#hc'),hs=$('#hsq'),hd=$('#hd'),db=$('#dback');
+  /* everything else goes away first */
+  sym.style.transition='opacity .6s ease';sym.style.opacity=0;db.style.transition='opacity .6s ease';db.style.opacity=0;
+  const mk2=(el,kind)=>{const g=document.createElement('div');const cs=getComputedStyle(el);
+    g.style.cssText=`position:absolute;z-index:7;left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;height:${el.offsetHeight}px;box-sizing:border-box;
+      border:1.3px solid ${cs.borderColor};background:${cs.backgroundColor};border-radius:${kind==='c'?'50%':kind==='s'?'14px':'12px'};transform:${kind==='d'?'rotate(45deg)':'none'};
+      transition:left 1.3s var(--sm),top 1.3s var(--sm),width 1.3s var(--sm),height 1.3s var(--sm),background .6s ease,border-color .6s ease,opacity .8s ease`;
+    ph.appendChild(g);el.style.opacity=0;return g;};
+  const g={c:mk2(hc,'c'),s:mk2(hs,'s'),d:mk2(hd,'d')};
+  await wait(350);g.d.style.background='var(--G)';g.d.style.borderColor='var(--G)';hd.classList.add('on');
+  await wait(600);
+  /* down together, one just after another */
+  [['c',72],['s',72],['d',50]].forEach(([k,size],i)=>setTimeout(()=>{const [x,y]=LAND[k];
+    Object.assign(g[k].style,{left:(x-size/2)+'px',top:(y-size/2)+'px',width:size+'px',height:size+'px'});},i*130));
+  await wait(1650);
+  PEND=g;
+  setTimeout(()=>{sym.style.opacity='';sym.style.transition='';db.style.opacity='';db.style.transition='';},1200);
+}
+/* one quiet line under the pattern: what the tapped shape is */
+function cap(kind,x){const c=$('#ccap');
+  const icon=kind==='life'?`<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="${C.K}"/></svg>`:`<svg viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="5" fill="${C.Y}"/></svg>`;
+  const txt=kind==='life'?`<div><small>Your lifestyle</small>${LIFE[x].name} · ${S.ans[x]==null&&!LIFE[x].auto?'not added':bubLabel(x).replace(/<br>/g,' ').replace(/\s+/g,' ')}</div>`
+    :`<div><small>Your symptom</small>${x}</div>`;
+  c.style.opacity=0;setTimeout(()=>{c.innerHTML=icon+txt;c.style.opacity=1;},200);}
 $('#sCont').onclick=async()=>{
   if(busy||dialog)return;
   if(!S.where.size&&!S.react.size){
     const r=await ask({title:'No symptoms today?',text:'That’s fine. A day without symptoms is part of your pattern too.',primary:'Yes, nothing today',secondary:'Add symptoms'});
     if(r!=='p')return;
+    busy=true;await shapesDown();busy=false;go('conn');return;
   }
-  go('conn');
+  busy=true;
+  /* her symptoms: the two boxes come together, become one big yellow square, which flies up into the square at the top */
+  const w=$('#boxW'),r=$('#boxR'),hs=$('#hsq'),boxes=[w,r];
+  boxes.forEach(b=>b.style.color='transparent');
+  await wait(450);
+  const gs=boxes.map(b=>{const g=document.createElement('div');const f=b.classList.contains('f');
+    g.style.cssText=`position:absolute;z-index:7;left:${b.offsetLeft}px;top:${b.offsetTop}px;width:343px;height:150px;border-radius:14px;box-sizing:border-box;
+      background:${f?'var(--Y)':'#fff'};border:1px solid ${f?'var(--Y)':'#111'};opacity:1;
+      transition:left 1.1s var(--sm),top 1.1s var(--sm),width 1.1s var(--sm),height 1.1s var(--sm),border-radius 1.1s var(--sm),opacity .6s ease`;
+    ph.appendChild(g);b.style.visibility='hidden';return[g,f];});
+  await wait(30);
+  /* together in the middle (an empty box simply fades) */
+  gs.forEach(([g,f])=>{Object.assign(g.style,{top:'405px'});if(!f)g.style.opacity=0;});
+  await wait(1200);
+  const big=gs.find(([g,f])=>f)[0];gs.forEach(([g])=>{if(g!==big)g.remove();});
+  /* one big square */
+  Object.assign(big.style,{left:'95px',top:'330px',width:'200px',height:'200px',borderRadius:'22px'});
+  await wait(1500);
+  /* up into the square at the top */
+  const landed=new Promise(res=>{big.addEventListener('transitionend',e=>{if(e.propertyName==='width')res();});setTimeout(res,3000);});
+  Object.assign(big.style,{left:hs.offsetLeft+'px',top:hs.offsetTop+'px',width:hs.offsetWidth+'px',height:hs.offsetHeight+'px',borderRadius:'14px'});
+  await landed;
+  hs.style.transition='none';hs.classList.add('on');void hs.offsetWidth;hs.style.transition='';S.symDone=true;
+  big.remove();hs.classList.add('pulse');setTimeout(()=>hs.classList.remove('pulse'),900);
+  await wait(500);await shapesDown();busy=false;go('conn');
+  setTimeout(()=>boxes.forEach(b=>{b.style.visibility='';b.style.color='';}),900);
 };
 
 function buildGrid(el,items,set,extra){
@@ -745,36 +848,43 @@ function buildGrid(el,items,set,extra){
     const done=()=>{const v=inp.value.trim();if(v){extra.push(v);set.add(v);buildGrid(el,items,set,extra);el.querySelectorAll('.tile').forEach(t=>t.classList.add('in'));}else other.innerHTML='+<br>Other';};
     inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();};inp.onblur=done;};
   el.appendChild(other);
-  [...extra,...items].slice(0,8+extra.length).forEach(n=>{const t=document.createElement('div');t.className='tile'+(set.has(n)?' f':'');t.textContent=n;
+  el.classList.toggle('dense',1+extra.length+items.length>9);
+  [...extra,...items].forEach(n=>{const t=document.createElement('div');t.className='tile'+(set.has(n)?' f':'');t.textContent=n;
     t.onclick=()=>{set.has(n)?set.delete(n):set.add(n);t.classList.toggle('f',set.has(n));report();};el.appendChild(t);});
 }
 function stagger(el){el.querySelectorAll('.tile').forEach((t,i)=>{t.classList.remove('in');setTimeout(()=>t.classList.add('in'),350+(i%3+Math.floor(i/3))*110);});}
 HOOK.where=()=>{buildGrid($('#gridW'),WHERE,S.where,S.extraW);stagger($('#gridW'));};
-HOOK.react=()=>{buildGrid($('#gridR'),REACT,S.react,S.extraR);stagger($('#gridR'));};
+HOOK.react=()=>{buildGrid($('#gridR'),[...new Set([...condExtra(COND_SYM),...REACT])],S.react,S.extraR);stagger($('#gridR'));};
 /* back to the boxes: the tiles she didn't pick fade, her picks glide together into the box, the names fade in */
 async function gridToBox(gridSel,boxSel){
+  /* the tiles she didn't pick fade; her tiles glide down at their own size into the box, one after another,
+     and melt into it as it turns yellow; then the names appear. Nothing stretches. */
   if(busy)return;busy=true;
   const p=ph.getBoundingClientRect();
   const all=[...$(gridSel).querySelectorAll('.tile')];
   const sel=all.filter(t=>t.classList.contains('f'));
-  if(!sel.length){busy=false;stack.pop();show('sym','back');return;}
+  const box=$(boxSel);
+  /* the box keeps its old look until the tiles arrive */
+  box.dataset.hold=box.textContent;box.dataset.holdF=box.classList.contains('f')?'1':'';
+  if(!sel.length){delete box.dataset.hold;busy=false;stack.pop();show('sym','back');return;}
   all.filter(t=>!sel.includes(t)).forEach(t=>t.classList.remove('in'));
   const gs=sel.map(t=>{const r=t.getBoundingClientRect();const g=document.createElement('div');g.className='ghost';g.innerHTML=`<span>${t.textContent}</span>`;
-    g.style.cssText=`left:${r.left-p.left}px;top:${r.top-p.top}px;width:${r.width}px;height:${r.height}px`;ph.appendChild(g);t.style.visibility='hidden';return g;});
-  await wait(700);
-  /* the boxes screen comes in underneath; the target box waits, hidden */
-  const box=$(boxSel);box.style.visibility='hidden';
+    g.style.cssText=`left:${r.left-p.left}px;top:${r.top-p.top}px;width:${r.width}px;height:${r.height}px;transition:left 1s var(--sm),top 1s var(--sm),opacity .5s ease`;
+    ph.appendChild(g);t.style.visibility='hidden';return g;});
+  await wait(650);
   busy=false;stack.pop();show('sym','back');
-  await wait(550);
-  const ty=box.offsetTop;
-  gs.forEach((g,i)=>{g.querySelector('span').style.opacity=0;
-    setTimeout(()=>Object.assign(g.style,{left:'24px',top:ty+'px',width:'343px',height:'150px',borderRadius:'14px'}),i*100);});
-  await new Promise(res=>{const last=gs[gs.length-1];last.addEventListener('transitionend',e=>{if(e.propertyName==='width')res();});setTimeout(res,2600);});
-  /* swap the merged tiles for the real box, then let the names appear */
-  box.style.transition='none';box.style.color='transparent';box.style.visibility='';void box.offsetWidth;box.style.transition='';
-  gs.forEach(g=>g.remove());
-  requestAnimationFrame(()=>requestAnimationFrame(()=>box.style.color=''));
-  all.forEach(t=>t.style.visibility='');
+  await wait(600);
+  const tw=gs[0].offsetWidth,th=gs[0].offsetHeight,bx=24+343/2,by=box.offsetTop+75,n=gs.length;
+  const arrived=gs.map((g,i)=>new Promise(res=>{
+    setTimeout(()=>{Object.assign(g.style,{left:(bx-tw/2+(i-(n-1)/2)*14)+'px',top:(by-th/2)+'px'});},i*140);
+    g.addEventListener('transitionend',e=>{if(e.propertyName==='top')res();});setTimeout(res,2200+i*140);}));
+  /* as the first tile lands, the box turns yellow under it; each tile melts in as it arrives */
+  arrived[0].then(()=>{box.style.color='transparent';box.classList.add('f');});
+  arrived.forEach((pr,i)=>pr.then(()=>{gs[i].style.opacity=0;}));
+  await Promise.all(arrived);await wait(550);
+  delete box.dataset.hold;delete box.dataset.holdF;paintBoxes();
+  box.style.color='transparent';requestAnimationFrame(()=>requestAnimationFrame(()=>box.style.color=''));
+  gs.forEach(g=>g.remove());all.forEach(t=>t.style.visibility='');
 }
 $('#wCont').onclick=()=>gridToBox('#gridW','#boxW');
 $('#rCont').onclick=()=>gridToBox('#gridR','#boxR');
@@ -797,24 +907,89 @@ $('#stCont').onclick=()=>go('conn');
 const CELL=(c,r)=>[3+c*78,232+r*78];
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]];
 let PAT=null;
-function relFor(s){return PAIN.has(s)?PAINREL:(REL[s]||[]);}
+/* which lifestyle can connect to which symptom (from the concept's why table) */
+const CAND={pain:['act','day','steps','sleep','cycle'],Dizziness:['water','salt','heat','hr'],Headache:['water','sleep','stress','sensory'],Fatigue:['sleep','steps','day','cycle','stress','sensory'],
+  Palpitations:['water','salt','heat','hr'],'Brain fog':['sleep','sensory','stress'],Migraine:['sleep','water','sensory'],
+  Nausea:['meals','hr'],Bloating:['meals'],Reflux:['meals'],Flushing:['heat'],Itching:['heat']};
+/* does today's value stand out for this symptom? returns what stood out, or null. Limits are for the prototype, to confirm with sources. */
+function stand(k,s){const a=S.ans,au=S.auto,g=PAIN.has(s)?'pain':s;
+  switch(k){
+    case 'water':if(a.water==null)return null;return a.water<=1?LIFE.water.o[a.water][0]+' of water today':null;
+    case 'heat':return au.heat>=28?`${au.heat}° today`:null;
+    case 'hr':return au.hr>=88?`Heart rate of ${au.hr} BPM`:null;
+    case 'sleep':return au.sleep<6.5?`${au.sleep} hours of sleep`:null;
+    case 'steps':{if(au.steps>=9)return`${au.steps}k steps today`;const y=S.hist[0],y2=S.hist[1];
+      if(y&&y.steps>=9)return`${y.steps}k steps yesterday`;if(g==='pain'&&y2&&y2.steps>=9)return`${y2.steps}k steps two days ago`;return null;}
+    case 'act':if(a.act==null)return null;return a.act===1?'Part of your physio today':a.act===2?'No physio today':null;
+    case 'day':if(a.day==null)return null;
+      if(g==='pain'&&a.day!==1)return a.day===0?'Mostly sitting today':'Mostly on your feet today';
+      if(g==='Fatigue'&&a.day===2)return'Mostly on your feet today';return null;
+    case 'meals':if(a.meals==null)return null;
+      if(s==='Nausea')return a.meals===0?'Only 1 meal today':null;
+      return a.meals===0?'Only 1 meal today':a.meals===3?'4+ meals today':null;
+    case 'salt':if(a.salt==null)return null;return a.salt===0?'No extra salt today':null;
+    case 'stress':if(a.stress==null)return null;return a.stress===2?'A very stressful day':null;
+    case 'sensory':if(a.sensory==null)return null;return a.sensory===2?'A lot of sensory overload today':null;
+    case 'cycle':{const d=au.cycleDay;return d<=5?`Day ${d} of your period`:d>=17?'Luteal phase of your cycle':null;}
+  }return null;}
+function relFor(s){return(CAND[PAIN.has(s)?'pain':s]||[]).filter(k=>stand(k,s));}
 function whyFor(k,s){return WHY[k+'|'+(PAIN.has(s)?'pain':s)]||null;}
 function mk(cls,html){const e=document.createElement('div');e.className='pc '+cls;if(html)e.innerHTML=html;$('#pat').appendChild(e);return e;}
 HOOK.conn=()=>{
   $('#pat').innerHTML='';
   const syms=[...S.where,...S.react];
   PAT={syms,sym:{},life:{},dia:[],fill:[]};
-  $('#connT').textContent=syms.length?'Tap a square to see what connects.':'No symptoms today. This day counts in your pattern too.';
-  syms.forEach(n=>{const e=mk('s');e.onclick=()=>{if(PAT.focus!==n)focusP(n);toast(n);};PAT.sym[n]=e;});
-  if(!syms.length){PAT.calm=mk('s');PAT.calm.style.cssText='background:#fff;border:1.3px solid var(--Y)';PAT.calm.onclick=()=>toast('No symptoms today');}
-  visibleKeys().forEach(k=>{const e=mk('c');e.style.cursor='pointer';e.onclick=()=>toast(LIFE[k].name+' · '+bubLabel(k).replace(/<br>/g,' ').replace(/\s+/g,' '));PAT.life[k]=e;});
+  $('#connT').textContent=S.firstDay?'Your first day.'
+    :syms.length?'Tap a diamond to see how your lifestyle and symptoms connect.':'No symptoms today. This day counts in your pattern too.';
+  $('#ccap').innerHTML='';
+  syms.forEach(n=>{const e=mk('s');e.onclick=()=>{if(PAT.focus!==n)focusP(n);cap('sym',n);};PAT.sym[n]=e;});
+  if(!syms.length){PAT.calm=mk('s');PAT.calm.style.cssText='background:#fff;border:1.3px solid var(--Y);cursor:default';}
+  visibleKeys().forEach(k=>{const e=mk('c');e.onclick=()=>cap('life',k);PAT.life[k]=e;});
   for(let i=0;i<8;i++){const d=mk('d');d.onclick=()=>{if(d.dataset.k)openSheet(d.dataset.k,PAT.focus);};PAT.dia.push(d);}
   const T=['c','s','dd'];for(let i=0;i<25;i++)PAT.fill.push(mk('e '+T[i%3]));
   /* everything starts at the centre, small and hidden, then spreads out like the grid at the start */
-  $$('#pat .pc').forEach(e=>{e.style.transition='none';const [x,y]=CELL(2,2);e.style.left=x+'px';e.style.top=y+'px';e.classList.add('hid');void e.offsetWidth;e.style.transition='';});
-  setTimeout(()=>{focusP(syms[0]||null,true);if(syms[0])setTimeout(()=>toast(syms[0]),1600);},700);
+  /* circles grow out of the circle, squares out of the square, diamonds out of the diamond */
+  const from=e=>{const k=e.classList.contains('d')?'d':e.classList.contains('c')&&!e.classList.contains('e')?'c':e.classList.contains('s')&&!e.classList.contains('e')?'s':null;
+    if(!PEND||!k)return CELL(2,2);const [x,y]=LAND[k];return[x-36,y-36];};
+  $$('#pat .pc').forEach(e=>{e.style.transition='none';const [x,y]=from(e);e.style.left=x+'px';e.style.top=y+'px';e.classList.add('hid');void e.offsetWidth;e.style.transition='';});
+  if(PEND){const g=PEND;PEND=null;
+    setTimeout(()=>Object.values(g).forEach(x=>x.style.opacity=0),900);
+    setTimeout(()=>{Object.values(g).forEach(x=>x.remove());['#hc','#hsq','#hd'].forEach(q=>$(q).style.opacity='');},1900);}
+  /* the screen builds itself in three beats: her day spreads out pale, the connection lights up, then the words */
+  const ctl=[$('#cBack'),$('#connT'),$('#cDone')];
+  ctl.forEach(e=>{e.style.animation='none';e.style.transition='none';e.style.opacity=0;e.style.translate='0 10px';e.style.pointerEvents='none';});
+  setTimeout(()=>formPattern(syms[0]||null),700);
 };
+/* first day: her lifestyle (circles) and her symptoms (squares), all in full colour, no diamonds, nothing linked yet */
+function firstDayP(){
+  const cells=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)cells.push([c,r]);
+  cells.sort((a,b)=>Math.hypot(a[0]-2,a[1]-2)-Math.hypot(b[0]-2,b[1]-2));
+  const items=[...PAT.syms.map(n=>PAT.sym[n]),...(PAT.calm?[PAT.calm]:[]),...Object.values(PAT.life)];
+  items.forEach(e=>{if(e!==PAT.calm)e.classList.add('on');e.style.cursor='default';});
+  [...items,...PAT.fill].forEach(e=>{const cell=cells.shift();if(!cell){e.classList.add('hid');return;}
+    const [x,y]=CELL(cell[0],cell[1]);e.style.left=x+'px';e.style.top=y+'px';
+    const d=Math.hypot(cell[0]-2,cell[1]-2);setTimeout(()=>e.classList.remove('hid'),200+d*260);});
+}
+async function formPattern(s){
+  /* 1. everything glides out of the three shapes, ring by ring, all pale */
+  focusP(s,true);
+  const lit=[...$$('#pat .pc.on')];
+  const dias=PAT.dia.filter(d=>d.dataset.k);
+  lit.forEach(e=>e.classList.remove('on'));dias.forEach(d=>d.classList.remove('on'));
+  await wait(2300);
+  /* 2. her symptom lights up, then each connection: diamond first, then the circle it reaches */
+  if(s){PAT.sym[s].classList.add('on');await wait(450);
+    for(const d of dias){d.classList.add('on');await wait(220);PAT.life[d.dataset.k].classList.add('on');await wait(260);}}
+  else{for(const e of lit){e.classList.add('on');await wait(120);}}
+  await wait(500);
+  /* 3. the words, then the way back and the button, together */
+  const [b,t,dn]=[$('#cBack'),$('#connT'),$('#cDone')];
+  t.style.transition='opacity .9s ease,translate .9s var(--out)';t.style.opacity=1;t.style.translate='0 0';
+  await wait(900);
+  [b,dn].forEach(e=>{e.style.transition='opacity .8s ease,translate .8s var(--out)';e.style.opacity=1;e.style.translate='0 0';e.style.pointerEvents='';});
+}
 function focusP(s,first){
+  if(S.firstDay&&!first)return;
   PAT.focus=s;
   const free=new Set();for(let r=0;r<5;r++)for(let c=0;c<5;c++)free.add(c+','+r);
   const place=[];/* [el,c,r] */
@@ -839,13 +1014,14 @@ function focusP(s,first){
     if(e.classList.contains('d')&&!e.dataset.k)return;
     if(first){const d=Math.hypot(c-2,r-2);setTimeout(()=>e.classList.remove('hid'),200+d*260);}else e.classList.remove('hid');
   });
-  $('#chint').textContent=!s?'Nothing selected today. Your lifestyle is saved.':rel.length?'Tap a square to see what connects to it. Tap ◆ for why.':'No known connection for this one yet. Tap another square.';
+  if(s&&!S.firstDay)$('#connT').textContent='Tap a diamond to see how your lifestyle and symptoms connect.';
 }
 function openSheet(k,s){
   const w=whyFor(k,s);
   $('#sheet').innerHTML=`<div class="row3"><svg class="mini" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="${C.K}"/></svg><b>${LIFE[k].name}</b>
     <svg class="mini" viewBox="0 0 26 26"><rect x="6" y="6" width="14" height="14" rx="3" fill="${C.G}" transform="rotate(45 13 13)"/></svg>
     <svg class="mini" viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="5" fill="${C.Y}"/></svg><b>${s}</b></div>
+    <small style="color:#111;font-size:15px;margin:-4px 0 12px">${stand(k,s)||''}</small>
     <p>${w||'[Why: to write, with a real source]'}</p><small>Source: [to add]</small>
     <button class="btn pri" style="width:100%" id="shClose">Got it</button>`;
   $('#sheet').classList.add('on');$('#scrim').classList.add('on');$('#shClose').onclick=closeSheet;
@@ -869,7 +1045,7 @@ function start(){
   clearTimeout(splashT);splashT=setTimeout(()=>{if(stack[stack.length-1]==='splash')go('intro')},3600);
 }
 $('#restart').onclick=start;
-$('#skipToDay').onclick=()=>{start();clearTimeout(splashT);setTimeout(()=>{stack=['splash','intro','track','gender','cond'];busy=false;go('life');},350);};
+$('#skipToDay').onclick=()=>{start();S.firstDay=false;clearTimeout(splashT);setTimeout(()=>{stack=['splash','intro','track','gender','cond'];busy=false;go('life');},350);};
 function report(){
   const t=Object.entries(S.track).filter(e=>e[1]).map(e=>e[0]).join(', ')||'none';
   $('#state').textContent=`tracking: ${t} · ${S.gender||'–'}${S.cycle?' · cycle: '+S.cycle:''}`;
