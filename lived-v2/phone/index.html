@@ -157,6 +157,10 @@ h2{position:absolute;left:30px;font-weight:500;font-size:22px;line-height:28px;m
 .box.f{background:var(--Y);border-color:var(--Y)}
 .grid{position:absolute;left:30px;top:307px;width:330px;display:grid;grid-template-columns:repeat(3,104.66px);gap:8px}
 .grid.dense .tile{height:80px}
+/* 13 or more tiles = 5 rows: shorter so they stay 24px above the buttons */
+.grid.denser .tile{height:72px}
+/* long words (Subluxations) break with a hyphen instead of running out of the tile */
+.tile .tn{display:block;width:100%;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
 .tile{height:105px;border-radius:10px;border:1px solid var(--ink);background:#fff;padding:10px;font-size:17px;display:flex;align-items:flex-end;cursor:pointer;user-select:none;
   opacity:0;transform:scale(.94);transition:opacity .7s ease,transform .8s var(--out),background .45s ease,border-color .45s ease}
 .on .tile.in,.tile.in{opacity:1;transform:none}
@@ -401,7 +405,7 @@ h2{position:absolute;left:30px;font-weight:500;font-size:22px;line-height:28px;m
 
   <!-- reaction -->
   <section class="scr" data-id="react" data-d="1">
-    <p class="dt">How is your body reacting to it?</p>
+    <p class="dt">How is your body reacting to the pain?</p>
     <div class="grid" id="gridR"></div>
     <button class="btn pri low" id="rCont">Continue</button>
   </section>
@@ -970,7 +974,7 @@ function listOf(set){return[...set].join('\n');}
 function paintBoxes(){
   const w=$('#boxW'),r=$('#boxR');
   w.textContent=S.where.size?listOf(S.where):'Where in your body do you feel pain?';
-  r.textContent=S.react.size?listOf(S.react):'How is your body reacting to it?';
+  r.textContent=S.react.size?listOf(S.react):'How is your body reacting to the pain?';
   w.classList.toggle('f',!!S.where.size);r.classList.toggle('f',!!S.react.size);
   [w,r].forEach(b=>{if(b.dataset.hold){b.textContent=b.dataset.hold;b.classList.toggle('f',b.dataset.holdF==='1');}});
   $('#hsq').classList.toggle('on',!!S.symDone);
@@ -1059,10 +1063,11 @@ function buildGrid(el,items,set,extra){
   other.onclick=()=>{if(other.querySelector('input'))return;other.innerHTML='<input placeholder="Type…" maxlength="18">';const inp=other.querySelector('input');inp.focus();
     const done=()=>{const v=inp.value.trim();if(v){extra.push(v);set.add(v);buildGrid(el,items,set,extra);el.querySelectorAll('.tile').forEach(t=>t.classList.add('in'));}else other.innerHTML='+<br>Other';};
     inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();};inp.onblur=done;};
-  el.appendChild(other);
-  el.classList.toggle('dense',1+extra.length+items.length>9);
-  [...extra,...items].forEach(n=>{const t=document.createElement('div');t.className='tile'+(set.has(n)?' f':'');t.textContent=n;
+  el.classList.toggle('dense',1+extra.length+items.length>9);el.classList.toggle('denser',1+extra.length+items.length>12);
+  /* the listed symptoms, then her own, then + Other last */
+  [...items,...extra].forEach(n=>{const t=document.createElement('div');t.className='tile'+(set.has(n)?' f':'');t.innerHTML='<span class="tn"></span>';t.firstChild.textContent=n;
     t.onclick=()=>{set.has(n)?set.delete(n):set.add(n);t.classList.toggle('f',set.has(n));report();};el.appendChild(t);});
+  el.appendChild(other);
 }
 function stagger(el){el.querySelectorAll('.tile').forEach((t,i)=>{t.classList.remove('in');setTimeout(()=>t.classList.add('in'),350+(i%3+Math.floor(i/3))*110);});}
 HOOK.where=()=>{buildGrid($('#gridW'),WHERE,S.where,S.extraW);stagger($('#gridW'));};
