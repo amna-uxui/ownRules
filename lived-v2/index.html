@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lived">
 <title>Lived prototype v2</title>
-<script>if(innerWidth<600||/[?&]phone/.test(location.search))document.documentElement.classList.add('onphone');</script>
+<script>if(/[?&]phone/.test(location.search))document.documentElement.classList.add('onphone');</script>
 <style>
 /* TYPE RULE — only these exist in Lived:
    28 / line 33  big titles (onboarding, History, voice, logo)
@@ -26,7 +26,7 @@ body{margin:0;min-height:100vh;background:#ECECEC;display:flex;flex-direction:co
 .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:212px;height:30px;background:#000;border-radius:0 0 20px 20px;z-index:20}
 .status{position:absolute;top:13px;left:36px;right:26px;display:flex;justify-content:space-between;font-size:17px;font-weight:500;z-index:19}
 .status svg{height:12px}
-html.onphone,html.onphone body{background:#fff;overflow-x:hidden;overscroll-behavior:none}
+html.onphone,html.onphone body{background:#fff;overflow:hidden;overscroll-behavior:none;transition:background .5s ease}
 html.onphone body{padding:0;display:block;min-height:0;position:relative}
 html.onphone .phone{position:absolute;left:0;top:0;border-radius:0;box-shadow:none;transform-origin:top left}
 html.onphone .notch,html.onphone .status,html.onphone .home,html.onphone .under{display:none}
@@ -1438,8 +1438,15 @@ start();
    the real phone shows its own. If the screen is shorter (Safari's bars), the page scrolls a little. */
 const CUT=31;
 function fitPhone(){if(!document.documentElement.classList.contains('onphone'))return;
-  const ph=document.getElementById('ph'),w=innerWidth,h=innerHeight,kw=w/390,k=Math.max(kw*.94,Math.min(kw,h/(844-CUT)));
-  ph.style.left=((w-390*k)/2)+'px';ph.style.transform=`scale(${k}) translateY(-${CUT}px)`;document.body.style.height=((844-CUT)*k)+'px';}
+  /* full width whenever everything down to the buttons (792 + 16) fits; only the empty strip under them may be cut */
+  const ph=document.getElementById('ph'),w=innerWidth,h=innerHeight,k=Math.min(w/390,h/(808-CUT));
+  ph.style.left=((w-390*k)/2)+'px';ph.style.transform=`scale(${k}) translateY(-${CUT}px)`;document.body.style.height=h+'px';}
+/* if the screen is narrower than the app, the page behind it takes the same colour as the app (dimmed for pop-ups, coloured for voice) */
+function sideColour(){if(!document.documentElement.classList.contains('onphone'))return;
+  const v=document.getElementById('voice'),on=q=>{const e=document.querySelector(q);return e&&e.classList.contains('on');};
+  const c=v&&v.classList.contains('on')?getComputedStyle(v).getPropertyValue('--vc').trim()||'#F4A9C4':on('.iscrim')?'#b8b8b8':on('.scrim')?'#e0e0e0':'#fff';
+  document.documentElement.style.background=c;document.body.style.background=c;}
+new MutationObserver(sideColour).observe(document.getElementById('ph'),{subtree:true,attributes:true,attributeFilter:['class','style']});
 addEventListener('resize',fitPhone);addEventListener('orientationchange',fitPhone);fitPhone();
 </script>
 </body>
