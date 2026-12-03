@@ -80,6 +80,10 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 .conds .tc{position:static}
 .conds .tc.other{border-style:dashed}
 .conds .tc input{border:0;outline:none;font:inherit;font-size:15px;width:120px;background:transparent}
+.tlist{position:absolute;left:30px;right:30px;top:306px;display:flex;flex-direction:column;gap:20px}
+.tlist .conds{position:static}
+.tlist .tc{width:100%;box-sizing:border-box}   /* access options: all the same width */
+.tnote{font-size:15px;color:#8a8a8a}
 .note{position:absolute;left:0;right:0;top:569px;text-align:center;font-size:15px;color:#8a8a8a}
 
 /* radio buttons */
@@ -277,11 +281,15 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
   <!-- allow access -->
   <section class="scr" data-id="track" data-p=".25">
     <h1>Allow access to bring the following data into your health history.</h1>
-    <div class="tc" style="left:125px;top:296px" data-k="steps">Track your step count</div>
-    <div class="tc" style="left:39px;top:364px" data-k="hr">Monitor your heart rate</div>
-    <div class="tc on" style="left:90px;top:432px" data-k="sleep">Track your sleep schedule</div>
-    <div class="tc" style="left:66px;top:500px" data-k="weather">Record the weather of your area</div>
-    <div class="note">→ Tap to select / deselect</div>
+    <!-- same layout as the conditions screen: chips in a wrapping row under the title -->
+    <div class="tlist">
+      <div class="conds">
+        <div class="tc" data-k="steps">Track your step count</div>
+        <div class="tc" data-k="hr">Monitor your heart rate</div>
+        <div class="tc on" data-k="sleep">Track your sleep schedule</div>
+        <div class="tc" data-k="weather">Record the weather of your area</div>
+      </div>
+    </div>
     <div class="btns"><button class="btn pri" id="allow">Allow access</button><button class="btn sec" id="notrack">I want no tracking</button></div>
   </section>
 
