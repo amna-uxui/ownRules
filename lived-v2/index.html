@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lived">
 <title>Lived prototype v2</title>
+<script>if(innerWidth<600||/[?&]phone/.test(location.search))document.documentElement.classList.add('onphone');</script>
 <style>
 /* TYPE RULE — only these exist in Lived:
    28 / line 33  big titles (onboarding, History, voice, logo)
@@ -21,6 +26,10 @@ body{margin:0;min-height:100vh;background:#ECECEC;display:flex;flex-direction:co
 .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:212px;height:30px;background:#000;border-radius:0 0 20px 20px;z-index:20}
 .status{position:absolute;top:13px;left:36px;right:26px;display:flex;justify-content:space-between;font-size:17px;font-weight:500;z-index:19}
 .status svg{height:12px}
+html.onphone,html.onphone body{height:100%;overflow:hidden;overscroll-behavior:none;background:#fff}
+html.onphone body{padding:0;display:block;min-height:0}
+html.onphone .phone{position:absolute;left:50%;top:0;border-radius:0;box-shadow:none;transform-origin:top center}
+html.onphone .notch,html.onphone .status,html.onphone .home,html.onphone .under{display:none}
 .home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#111;z-index:19}
 
 /* screens */
@@ -712,7 +721,7 @@ function buildBubs(){
     if(LIFE[k].auto||S.ans[k]!=null)b.classList.add('f');
     b.onclick=()=>{if(DRAG.moved||DRAG.raf)return;if(qOpen||busy||dialog)return;if(LIFE[k].auto){toast(LIFE[k].name+' · '+(LIFE[k].src||'from your phone'));return;}openQ(k);};
     b.style.transition='none';b.style.opacity=0;b.style.transform='scale(.85)';b.onpointerdown=e=>dragStart(e,b);box.appendChild(b);});
-  layoutBubs(progPos(),true);
+  layoutBubs(restPos(),true);
 }
 /* scattered at first; every answer pulls the bubbles a step closer to the circle */
 const askKeys=()=>['water','day','act','meals',...condExtra(COND_LIFE)];
@@ -756,6 +765,7 @@ function posAt(t){const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,P={};
   const B=ringPos();visibleKeys().forEach(k=>{const a=POS_A[k],b=B[k];P[k]=[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];});return resolve(P);}
 let CUR=null,CURt=-1;
 function progPos(){return clone(levels()[Math.round(progress()*askKeys().length)]);}
+function restPos(){const P=progPos();if(S.bpos)visibleKeys().forEach(k=>{if(S.bpos[k])P[k]=[S.bpos[k][0],S.bpos[k][1]];});return P;}
 /* ---- the puzzle: five resting layouts (0,1,2,3,4 answers), worked out once so they never overlap ---- */
 const clone=P=>{const c={};for(const k in P)c[k]=[P[k][0],P[k][1]];return c;};
 let LV=null,LVkey='';
@@ -820,14 +830,14 @@ HOOK.life=(dir)=>{
   {const L=levels();for(let i=0;i<L.length-1;i++)setTimeout(()=>plan(L[i],L[i+1]),2500+i*120);}
   if(dir==='fwd'||!$('#bubs').children.length){buildBubs();
     $$('.bub').forEach((b,i)=>setTimeout(()=>{b.style.opacity='';b.style.transform='';},450+i*140));}
-  else{const P=progPos();$$('.bub').forEach((b,i)=>{b.classList.remove('gone');const [x,y]=P[b.dataset.k];b.style.left=x+'px';b.style.top=y+'px';setTimeout(()=>{b.style.opacity='';b.style.transform='';},200+i*90);});}
+  else{const P=restPos();$$('.bub').forEach((b,i)=>{b.classList.remove('gone');const [x,y]=P[b.dataset.k];b.style.left=x+'px';b.style.top=y+'px';setTimeout(()=>{b.style.opacity='';b.style.transform='';},200+i*90);});}
 };
 /* ---- move the circles: pick one up, the others make room, let go and everything springs back ---- */
 const DRAG={k:null,moved:false,raf:0,P:null,V:null,H:null,off:[0,0],start:[0,0],id:null};
 function dragStart(e,b){
   if(qOpen||busy||dialog||$('#qsheet').classList.contains('on'))return;
   if($$('.bub').some(x=>x.getAnimations().some(a=>a.playState==='running')))return;
-  const k=b.dataset.k;if(!DRAG.H)DRAG.H=progPos();
+  const k=b.dataset.k;
   if(!DRAG.P){DRAG.P={};DRAG.V={};$$('.bub').forEach(x=>{const q=x.dataset.k;DRAG.P[q]=[parseFloat(x.style.left),parseFloat(x.style.top)];DRAG.V[q]=[0,0];});}
   const r=$('#bubs').getBoundingClientRect(),sc=r.width/$('#bubs').offsetWidth||1;
   DRAG.sc=sc;DRAG.r=r;DRAG.k=k;DRAG.id=e.pointerId;DRAG.moved=false;DRAG.start=[e.clientX,e.clientY];
@@ -846,15 +856,12 @@ function dragMove(e){
 function dragEnd(e){
   if(e.pointerId!==DRAG.id)return;const b=e.currentTarget;
   b.onpointermove=b.onpointerup=b.onpointercancel=null;b.classList.remove('drag');
-  DRAG.k=null;DRAG.id=null;if(!DRAG.raf){DRAG.P=DRAG.V=DRAG.H=null;$$('.bub').forEach(x=>x.style.transition='');}
+  DRAG.k=null;DRAG.id=null;if(!DRAG.raf){DRAG.P=DRAG.V=null;$$('.bub').forEach(x=>x.style.transition='');}
   /* a tap opens the question as before; the click that follows a drag is ignored */
   if(DRAG.moved)setTimeout(()=>{DRAG.moved=false;},0);
 }
 function dragTick(){
-  const P=DRAG.P,V=DRAG.V,H=DRAG.H,ks=Object.keys(P),d0=bubR()*2+6;let still=true;
-  ks.forEach(k=>{if(k===DRAG.k)return;const p=P[k],v=V[k],h=H[k];
-    v[0]=(v[0]+(h[0]-p[0])*.06)*.8;v[1]=(v[1]+(h[1]-p[1])*.06)*.8;p[0]+=v[0];p[1]+=v[1];
-    if(Math.abs(v[0])+Math.abs(v[1])>.05||Math.hypot(h[0]-p[0],h[1]-p[1])>.5)still=false;});
+  const P=DRAG.P,ks=Object.keys(P),d0=bubR()*2+6;let still=true;
   /* the circles make room: nobody sits on anybody, the one in her finger never gets pushed */
   for(let it=0;it<4;it++)for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){
     const A=ks[i],B=ks[j],a=P[A],b=P[B];let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d>=d0)continue;
@@ -863,9 +870,9 @@ function dragTick(){
   ks.forEach(k=>{const p=P[k];p[0]=Math.min(338,Math.max(52,p[0]));p[1]=Math.min(680,Math.max(300,p[1]));
     const el=$(`.bub[data-k="${k}"]`);if(el){el.style.left=p[0]+'px';el.style.top=p[1]+'px';}});
   if(DRAG.k||!still){DRAG.raf=requestAnimationFrame(dragTick);return;}
-  /* everything is home again */
-  ks.forEach(k=>{const el=$(`.bub[data-k="${k}"]`);if(el){el.style.left=H[k][0]+'px';el.style.top=H[k][1]+'px';el.style.transition='';}});
-  DRAG.raf=0;DRAG.P=DRAG.V=DRAG.H=null;
+  /* she placed them: remember her layout */
+  S.bpos=clone(P);ks.forEach(k=>{const el=$(`.bub[data-k="${k}"]`);if(el)el.style.transition='';});
+  DRAG.raf=0;DRAG.P=DRAG.V=null;
 }
 function openQ(k){
   qOpen=k;const L=LIFE[k];const b=$(`.bub[data-k="${k}"]`);b.classList.add('pick');
@@ -884,7 +891,7 @@ async function pick(k,i,r){
   const b=$(`.bub[data-k="${k}"]`);const sp=b.querySelector('span');
   await wait(450);sp.style.opacity=0;
   await wait(400);sp.innerHTML=bubLabel(k);sp.style.opacity=1;b.classList.add('f');
-  await wait(700);if(progress()!==t0)animateBubs(t0,progress());
+  await wait(700);if(progress()!==t0&&!S.bpos)animateBubs(t0,progress());
 }
 function closeQ(){qOpen=null;$('#qsheet').classList.remove('on');$('#scrim').classList.remove('on');$$('.bub').forEach(b=>b.classList.remove('pick'));}
 $('#lCont').onclick=async()=>{
@@ -1422,6 +1429,14 @@ function report(){
   $('#state').textContent=`tracking: ${t} · ${S.gender||'–'}${S.cycle?' · cycle: '+S.cycle:''}`;
 }
 start();
+</script>
+
+<script>
+/* on a phone the 390 × 844 screen is scaled to fit the real screen */
+function fitPhone(){if(!document.documentElement.classList.contains('onphone'))return;
+  const ph=document.getElementById('ph'),w=innerWidth,h=innerHeight,k=Math.min(w/390,h/844);
+  ph.style.transform=`translateX(-50%) scale(${k})`;ph.style.top=Math.max(0,(h-844*k)/2)+'px';}
+addEventListener('resize',fitPhone);addEventListener('orientationchange',fitPhone);fitPhone();
 </script>
 </body>
 </html>
