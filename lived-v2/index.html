@@ -4,15 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lived prototype v2</title>
-<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
+/* TYPE RULE — only these exist in Lived:
+   28 / line 33  big titles (onboarding, History, voice, logo)
+   22 / line 28  screen titles, sheet titles, questions, spoken words
+   17 / line 1.4 everything you read or tap: body, options, chips, buttons, tiles, timeline, messages
+   13            small labels: card labels, sources, ring names, bubble text
+   SPACING RULE — 8 between items in a group (chips, radios, tiles, boxes) · 16 title/question → content, and between blocks
+   · 24 content → buttons · 16 between stacked buttons · 30 side margins
+   weight 500 for titles (28 and 22 titles, questions) · 400 for everything else, including buttons */
 :root{--P:#B7A3EC;--K:#F4A9C4;--Y:#F5D86A;--G:#86A874;--ink:#111;
   --sm:cubic-bezier(.65,0,.35,1);--out:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;background:#ECECEC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px 0;font-family:"Work Sans",-apple-system,Helvetica,Arial,sans-serif;color:var(--ink)}
+body{margin:0;min-height:100vh;background:#ECECEC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px 0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
 .phone{position:relative;width:390px;height:844px;background:#fff;border-radius:50px;overflow:hidden;box-shadow:0 0 0 10px #111,0 20px 60px rgba(0,0,0,.18)}
 .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:212px;height:30px;background:#000;border-radius:0 0 20px 20px;z-index:20}
-.status{position:absolute;top:13px;left:36px;right:26px;display:flex;justify-content:space-between;font-size:15px;font-weight:500;z-index:19}
+.status{position:absolute;top:13px;left:36px;right:26px;display:flex;justify-content:space-between;font-size:17px;font-weight:500;z-index:19}
 .status svg{height:12px}
 .home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#111;z-index:19}
 
@@ -23,15 +30,29 @@ body{margin:0;min-height:100vh;background:#ECECEC;display:flex;flex-direction:co
 .scr.on>*{animation:rise .9s var(--out) both}
 .scr.on>*:nth-child(2){animation-delay:.15s}.scr.on>*:nth-child(3){animation-delay:.3s}.scr.on>*:nth-child(4){animation-delay:.45s}.scr.on>*:nth-child(5){animation-delay:.6s}.scr.on>*:nth-child(6){animation-delay:.75s}.scr.on>*:nth-child(n+7){animation-delay:.9s}
 @keyframes rise{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
-h1{position:absolute;left:30px;right:30px;top:124px;font-weight:400;font-size:28px;line-height:33px;margin:0}
-h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;margin:0}
-.dt{position:absolute;left:30px;right:30px;top:190px;font-weight:400;font-size:22px;line-height:28px;margin:0;transition:opacity .3s ease}
-.btns{position:absolute;left:30px;top:659px;width:330px;display:flex;flex-direction:column;gap:13px}
-.btn{height:56px;border-radius:28px;font:inherit;font-size:16px;cursor:pointer;border:1px solid var(--ink);transition:opacity .3s ease,background .2s ease}
+h1{position:absolute;left:30px;right:30px;top:124px;font-weight:500;font-size:28px;line-height:33px;margin:0}
+h2{position:absolute;left:30px;font-weight:500;font-size:22px;line-height:28px;margin:0}
+.dt{position:absolute;left:30px;right:30px;top:190px;font-weight:500;font-size:22px;line-height:28px;margin:0;transition:opacity .3s ease}
+.btns{position:absolute;left:30px;top:656px;width:330px;display:flex;flex-direction:column;gap:16px}
+.btn{height:56px;border-radius:28px;font:inherit;font-size:17px;font-weight:400;cursor:pointer;border:1px solid var(--ink);transition:opacity .3s ease,background .2s ease}
 .btn.pri{background:var(--ink);color:#fff}
 .btn.sec{background:#fff;color:var(--ink)}
 .btn:disabled{opacity:.25;cursor:default}
 .btn.low{position:absolute;left:30px;top:736px;width:330px}
+.btn.low.withmic{left:100px;width:260px}
+.mic{position:absolute;left:30px;top:736px;width:56px;height:56px;border-radius:50%;border:0;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.voice{position:absolute;inset:0;z-index:13;background:var(--vc,#F4A9C4);opacity:0;pointer-events:none;transition:opacity .45s ease}
+.voice.on{opacity:1;pointer-events:auto}
+.voice .vt{position:absolute;left:30px;right:30px;top:124px;margin:0;font-weight:500;font-size:28px;line-height:33px}
+.voice .vh{position:absolute;left:30px;right:30px;top:200px;margin:0;font-size:17px;line-height:1.45;color:rgba(17,17,17,.7)}
+.voice .vtext{position:absolute;left:30px;right:30px;top:300px;font-size:22px;line-height:1.45;min-height:120px}
+.voice .vtext span{opacity:0;transition:opacity .35s ease}.voice .vtext span.in{opacity:1}
+.voice .vmic{position:absolute;left:50%;top:560px;width:84px;height:84px;margin-left:-42px;border-radius:50%;background:#111;display:flex;align-items:center;justify-content:center}
+.voice .vmic::before{content:"";position:absolute;inset:-12px;border-radius:50%;background:#fff;opacity:.55;z-index:-1;animation:listen 1.6s ease-in-out infinite}
+.voice.done .vmic::before{animation:none;opacity:0;transition:opacity .4s}
+@keyframes listen{0%,100%{scale:.85}50%{scale:1.1}}
+.voice .vstate{position:absolute;left:0;right:0;top:664px;text-align:center;font-size:17px;color:rgba(17,17,17,.7);margin:0}
+.voice #vDone:disabled{opacity:.25}
 .lbl{display:inline-block;transition:opacity .18s ease}
 
 /* onboarding header */
@@ -56,14 +77,14 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 #dback{position:absolute;left:37px;top:148px;pointer-events:auto}
 
 /* logo squares + circle (one object from logo to intro) */
-.q{position:absolute;z-index:4;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:30px;pointer-events:none;
+.q{position:absolute;z-index:4;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;pointer-events:none;
   transition:left 1.3s var(--sm),top 1.3s var(--sm),width 1.3s var(--sm),height 1.3s var(--sm),transform 1.3s var(--sm),border-radius 1.3s var(--sm),opacity .7s ease}
 .q b{font-weight:400;transition:opacity .4s ease}
 .q.nolet b{opacity:0}
 .q.hide{opacity:0}
 .enter{animation:drop .9s var(--out) both}
 @keyframes drop{from{opacity:0;translate:0 18px;scale:.92}to{opacity:1;translate:0 0;scale:1}}
-.dot{position:absolute;z-index:5;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;pointer-events:none;
+.dot{position:absolute;z-index:5;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;pointer-events:none;
   transition:left 1.3s var(--sm),top 1.3s var(--sm),width 1.3s var(--sm),height 1.3s var(--sm),background .8s ease .4s,opacity .7s ease}
 .dot b{font-weight:400;transition:opacity .3s ease}
 .dot.black{background:#111}.dot.black b{opacity:0}
@@ -74,21 +95,21 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 .dot.hide{opacity:0}
 
 /* allow access chips (scattered, purple) */
-.tc{position:absolute;height:48px;border-radius:10px;border:1px solid var(--P);background:#fff;display:flex;align-items:center;padding:0 15px;font-size:15px;cursor:pointer;user-select:none;transition:background .45s ease}
+.tc{position:absolute;height:48px;border-radius:10px;border:1px solid var(--P);background:#fff;display:flex;align-items:center;padding:0 15px;font-size:17px;cursor:pointer;user-select:none;transition:background .45s ease}
 .tc.on{background:var(--P)}
-.conds{position:absolute;left:30px;right:30px;top:306px;display:flex;flex-wrap:wrap;gap:10px}
+.conds{position:absolute;left:30px;right:30px;top:306px;display:flex;flex-wrap:wrap;gap:8px}
 .conds .tc{position:static}
 .conds .tc.other{border-style:dashed}
-.conds .tc input{border:0;outline:none;font:inherit;font-size:15px;width:120px;background:transparent}
+.conds .tc input{border:0;outline:none;font:inherit;font-size:17px;width:120px;background:transparent}
 .tlist{position:absolute;left:30px;right:30px;top:306px;display:flex;flex-direction:column;gap:20px}
 .tlist .conds{position:static}
 .tlist .tc{width:100%;box-sizing:border-box}   /* access options: all the same width */
-.tnote{font-size:15px;color:#8a8a8a}
-.note{position:absolute;left:0;right:0;top:569px;text-align:center;font-size:15px;color:#8a8a8a}
+.tnote{font-size:17px;color:#8a8a8a}
+.note{position:absolute;left:0;right:0;top:569px;text-align:center;font-size:17px;color:#8a8a8a}
 
 /* radio buttons */
-.radios{position:absolute;left:30px;top:385px;display:flex;flex-direction:column;gap:12px}
-.ra{display:flex;align-items:center;gap:12px;font-size:15px;cursor:pointer;user-select:none;height:32px}
+.radios{position:absolute;left:30px;top:385px;display:flex;flex-direction:column;gap:8px}
+.ra{display:flex;align-items:center;gap:12px;font-size:17px;cursor:pointer;user-select:none;height:32px}
 .ra i{width:32px;height:32px;border-radius:50%;border:1.3px solid var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
 .ra i::after{content:"";width:24px;height:24px;border-radius:50%;background:var(--P);transform:scale(0);transition:transform .45s var(--out)}
 .ra.on i::after{transform:scale(1)}
@@ -102,33 +123,33 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 .fly{position:absolute;z-index:7;border:1.3px solid transparent;transition:left .9s var(--sm),top .9s var(--sm),width .9s var(--sm),height .9s var(--sm),transform .9s var(--sm),background .6s ease .4s,border-color .4s ease .4s,border-radius .9s var(--sm)}
 
 /* lifestyle bubbles */
-.bub{position:absolute;width:95px;height:95px;margin:-47.5px 0 0 -47.5px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.25;cursor:pointer;user-select:none;
+.bub{position:absolute;width:95px;height:95px;margin:-47.5px 0 0 -47.5px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.25;cursor:pointer;user-select:none;
   transition:left 1.2s var(--sm),top 1.2s var(--sm),width 1.2s var(--sm),height 1.2s var(--sm),margin 1.2s var(--sm),background .7s ease,border-color .7s ease,opacity .7s ease,transform 1.2s var(--sm)}
 .bub.f{background:var(--K);border-color:var(--K)}
-#bubs.sm .bub{width:84px;height:84px;margin:-42px 0 0 -42px;font-size:12.5px}
+#bubs.sm .bub{width:84px;height:84px;margin:-42px 0 0 -42px;font-size:13px}
 .bub.gone{opacity:0;pointer-events:none}
-.bub.big{width:150px;height:150px;margin:-75px 0 0 -75px;font-size:16px;cursor:default}
+.bub.big{width:150px;height:150px;margin:-75px 0 0 -75px;font-size:17px;cursor:default}
 .bub span{transition:opacity .4s ease;padding:0 10px}
 .opts{position:absolute;left:0;right:0;top:470px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 20px}
 .op{width:78px;height:78px;border-radius:50%;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.2;padding:6px;cursor:pointer;user-select:none;
   opacity:0;transform:translateY(10px);transition:opacity .4s ease,transform .5s var(--out),background .3s ease,border-color .3s ease}
 .op.in{opacity:1;transform:none}
 .op.f{background:var(--K);border-color:var(--K)}
-.opts.three .op{width:96px;height:96px;font-size:14px}
+.opts.three .op{width:96px;height:96px;font-size:13px}
 
 /* symptoms */
-.box{position:absolute;left:24px;width:343px;height:150px;border-radius:14px;border:1px solid var(--ink);background:#fff;padding:20px;font-size:15px;line-height:1.35;cursor:pointer;white-space:pre-line;
+.box{position:absolute;left:24px;width:343px;height:150px;border-radius:14px;border:1px solid var(--ink);background:#fff;padding:20px;font-size:17px;line-height:1.35;cursor:pointer;white-space:pre-line;
   transition:background .8s ease,border-color .8s ease,opacity .6s ease,color .7s ease}
 .box.f{background:var(--Y);border-color:var(--Y)}
-.grid{position:absolute;left:30px;top:307px;width:330px;display:grid;grid-template-columns:repeat(3,105px);gap:7px}
+.grid{position:absolute;left:30px;top:307px;width:330px;display:grid;grid-template-columns:repeat(3,104.66px);gap:8px}
 .grid.dense .tile{height:80px}
-.tile{height:105px;border-radius:10px;border:1px solid var(--ink);background:#fff;padding:10px;font-size:14px;display:flex;align-items:flex-end;cursor:pointer;user-select:none;
+.tile{height:105px;border-radius:10px;border:1px solid var(--ink);background:#fff;padding:10px;font-size:17px;display:flex;align-items:flex-end;cursor:pointer;user-select:none;
   opacity:0;transform:scale(.94);transition:opacity .7s ease,transform .8s var(--out),background .45s ease,border-color .45s ease}
 .on .tile.in,.tile.in{opacity:1;transform:none}
 .tile.f{background:var(--Y);border-color:var(--Y)}
 .tile.other{border-style:dashed;flex-direction:column;align-items:flex-start;justify-content:flex-end;line-height:1.2}
-.tile input{width:100%;border:0;border-bottom:1px solid #111;font:inherit;font-size:14px;outline:none;background:transparent;padding:2px 0}
-.ghost{position:absolute;z-index:8;border-radius:10px;background:var(--Y);padding:10px;font-size:14px;display:flex;align-items:flex-end;pointer-events:none;
+.tile input{width:100%;border:0;border-bottom:1px solid #111;font:inherit;font-size:17px;outline:none;background:transparent;padding:2px 0}
+.ghost{position:absolute;z-index:8;border-radius:10px;background:var(--Y);padding:10px;font-size:13px;display:flex;align-items:flex-end;pointer-events:none;
   transition:left 1.1s var(--sm),top 1.1s var(--sm),width 1.1s var(--sm),height 1.1s var(--sm),border-radius 1.1s var(--sm)}
 .ghost span{transition:opacity .35s ease}
 .morph{position:absolute;z-index:8;border:1px solid var(--ink);border-radius:14px;background:transparent;pointer-events:none;
@@ -136,12 +157,12 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 
 /* strength */
 .srows{position:absolute;left:30px;right:30px;top:300px;display:flex;flex-direction:column}
-.sr{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;font-size:15px;opacity:0;transform:translateY(8px);transition:opacity .7s ease,transform .8s var(--out)}
+.sr{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;font-size:17px;opacity:0;transform:translateY(8px);transition:opacity .7s ease,transform .8s var(--out)}
 .sr.in{opacity:1;transform:none}
 .dots{display:flex;gap:8px}
 .dots i{width:40px;height:40px;border-radius:8px;border:1px solid var(--Y);cursor:pointer;transition:background .25s ease}
 .dots i.f{background:var(--Y)}
-.slab{display:flex;justify-content:flex-end;gap:8px;font-size:11px;color:#8a8a8a;position:absolute;right:30px;top:280px}
+.slab{display:flex;justify-content:flex-end;gap:8px;font-size:13px;color:#8a8a8a;position:absolute;right:30px;top:280px}
 .slab span{width:40px;text-align:center;white-space:nowrap}
 
 /* connection = the pattern: circles = lifestyle, squares = symptoms, diamonds = connections */
@@ -149,10 +170,10 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 #pat{position:absolute;inset:0;pointer-events:none}
 #pat .pc{pointer-events:auto}
 #pat .pc.hid,#pat .pc.e,#pat .pc.d:not(.on){pointer-events:none}
-.ccap{position:absolute;left:30px;right:30px;top:640px;display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.3;min-height:40px;transition:opacity .35s ease}
+.ccap{position:absolute;left:30px;right:30px;top:640px;display:flex;align-items:center;gap:12px;font-size:17px;line-height:1.3;min-height:40px;transition:opacity .35s ease}
 .ccap svg{width:26px;height:26px;flex:none}
-.ccap small{display:block;color:#8a8a8a;font-size:12px}
-.pc{position:absolute;width:72px;height:72px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;line-height:1.15;padding:4px;color:#a3a3a3;user-select:none;
+.ccap small{display:block;color:#8a8a8a;font-size:13px}
+.pc{position:absolute;width:72px;height:72px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.15;padding:4px;color:#a3a3a3;user-select:none;
   transition:left 1.4s var(--sm),top 1.4s var(--sm),background .9s ease,color .9s ease,opacity .9s ease,transform 1.4s var(--sm)}
 .pc.c{border-radius:50%;background:var(--Kf)}.pc.c.on{background:var(--K);color:#111}
 .pc.s{border-radius:12px;background:var(--Yf);align-items:flex-end;justify-content:flex-start;text-align:left;padding:6px;cursor:pointer}.pc.s.on{background:var(--Y);color:#111}
@@ -163,13 +184,24 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 .pc.hid{opacity:0!important}
 .chint{position:absolute;left:30px;right:30px;top:640px;font-size:13px;color:#8a8a8a;transition:opacity .3s}
 /* lifestyle question sheet */
-.qsh .qh{font-size:22px;line-height:28px;margin:0 0 22px}
+.qh,.sheet .qh{font-size:22px;line-height:28px;margin:0 0 16px;font-weight:500}
+.qsh .qh{margin:0 0 16px}
 /* in a bottom sheet the radio sits on the right, where the thumb is; the whole row is tappable */
-.qsh .radios{position:static;width:100%}
+.qsh .radios{position:static;width:100%;margin-top:-6px}
 .qsh .ra{flex-direction:row-reverse;justify-content:space-between;width:100%;height:44px}
 .bub.pick{border-color:var(--K);border-width:2px}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.12);padding:28px 30px 46px;transform:translateY(100%);transition:transform .8s var(--sm)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.12);padding:32px 30px 40px;transform:translateY(100%);transition:transform .8s var(--sm)}
 .sheet.on{transform:none}
+.sheet .wl2{font-size:17px;line-height:1.4;margin:0 0 16px}
+.sheet .wl2 small{display:flex;align-items:center;gap:6px;color:#8a8a8a;font-size:13px;margin:0 0 4px}
+.sheet .wic{width:12px;height:12px;flex:none}
+.sheet .wlast{margin-bottom:24px}
+.sheet .qrow{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 16px}
+.sheet .qrow .qh{margin:0}
+.sheet .srcic{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px -10px -8px 0;flex:none}
+.sheet .srcic svg{width:24px;height:24px}
+.sheet .wsrc{font-size:13px;line-height:1.4;color:#8a8a8a;margin:0 0 24px}
+.sheet .wsrc a{color:#111;text-decoration:underline;text-underline-offset:3px}
 .sheet .row3{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .sheet .row3 b{font-weight:400;font-size:13px}
 .mini{width:26px;height:26px;flex:none}
@@ -178,30 +210,30 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 .scrim{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.12);opacity:0;pointer-events:none;transition:opacity .7s}
 .scrim.on{opacity:1;pointer-events:auto}
 
-.am{font-size:16px;line-height:1.45;margin:-8px 0 24px;color:#333}
-.btns2{display:flex;flex-direction:column;gap:12px}.btns2 .btn{width:100%}
-.shx{display:block;text-align:center;margin-top:20px;font-size:15px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.sheet .am{font-size:17px;line-height:1.45;margin:0 0 24px;color:#333}
+.btns2{display:flex;flex-direction:column;gap:16px}.btns2 .btn{width:100%}
+.shx{display:block;text-align:center;margin-top:16px;font-size:17px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .iscrim{position:absolute;inset:0;z-index:11;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .4s}
 .iscrim.on{opacity:1;pointer-events:auto}
 .ios{position:absolute;left:50%;top:50%;width:270px;z-index:12;background:rgba(244,244,244,.98);border-radius:14px;text-align:center;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;
   opacity:0;transform:translate(-50%,-50%) scale(1.08);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
 .ios.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
-.ios .t{padding:19px 16px 4px;font-weight:600;font-size:17px;line-height:1.25}
+.ios .t{padding:19px 16px 4px;font-weight:500;font-size:17px;line-height:1.25}
 .ios .m{padding:2px 16px 19px;font-size:13px;line-height:1.35}
 .ios .bs{display:flex;border-top:.5px solid #c6c6c8}
 .ios .bs button{flex:1;height:44px;border:0;background:none;font-size:17px;color:#0a7aff;cursor:pointer;font-family:inherit}
-.ios .bs button+button{border-left:.5px solid #c6c6c8;font-weight:600}
-.toast{position:absolute;left:50%;top:680px;z-index:12;transform:translate(-50%,8px);background:#111;color:#fff;font-size:14px;padding:11px 18px;border-radius:22px;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .45s ease,transform .6s var(--out)}
+.ios .bs button+button{border-left:.5px solid #c6c6c8;font-weight:500}
+.toast{position:absolute;left:50%;top:680px;z-index:12;transform:translate(-50%,8px);background:#111;color:#fff;font-size:17px;padding:11px 18px;border-radius:22px;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .45s ease,transform .6s var(--out)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .hist{padding:64px 24px 0;display:flex;flex-direction:column;gap:16px}
 .hist .hrow{display:flex;align-items:center;gap:14px}
-.hist h1{position:static;margin:0;font-size:30px;font-weight:400;line-height:1.15}
-.hist .hx{margin:0;font-size:14px;line-height:1.35;color:#555}
-.hist .per{display:flex;gap:16px;font-size:14px;color:#555}
+.hist h1{position:static;margin:0;font-size:28px;font-weight:500;line-height:1.15}
+.hist .hx{margin:0;font-size:13px;line-height:1.35;color:#555}
+.hist .per{display:flex;gap:16px;font-size:17px;color:#555}
 .hist .per span{cursor:pointer;padding-bottom:3px;border-bottom:1.5px solid transparent;transition:color .3s,border-color .3s}
 .hist .per span.on{color:#111;border-color:#111}
 .hist .htime{position:absolute;left:24px;right:24px;top:776px;justify-content:space-between}
-.hist .hch{display:flex;flex-wrap:wrap;gap:6px}
+.hist .hch{display:flex;flex-wrap:wrap;gap:8px}
 .tl{position:absolute;left:0;font-size:13px;color:#555}
 .tcc,.tsq{position:absolute;box-sizing:border-box;border:1.3px solid #B7A3EC;background:#fff;opacity:0;transition:background .4s ease,opacity .5s ease,transform .25s ease}
 .tcc{border-radius:50%}.tsq{border-radius:22%}
@@ -210,22 +242,22 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 .rings .trk{fill:none;stroke:#F3F3F3;cursor:pointer}
 .rings .arc{fill:none;stroke:#B7A3EC;stroke-linecap:butt;transition:stroke-dasharray 1.3s cubic-bezier(.65,0,.35,1);pointer-events:none}
 .rings .mk{display:none}
-.rings .rn{font-size:13px;font-weight:500;fill:#3E3266;pointer-events:none}
+.rings .rn{font-size:13px;font-weight:400;fill:#3E3266;pointer-events:none}
 .rings .rv{font-size:13px;fill:#555;pointer-events:none;transition:opacity .6s ease}
 .rings .rv.in{fill:#3E3266}
-.rkey{display:flex;justify-content:center;gap:28px;margin-top:18px;font-size:14px;color:#111}
+.rkey{display:flex;justify-content:center;gap:28px;margin-top:18px;font-size:13px;color:#111}
 .rkey span{display:flex;align-items:center;gap:8px}
 .rkey svg{flex:none}
 .rings .me{animation:breathe 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .rings .trk.sel{stroke:#E9E3FA}
 .rl{position:absolute;left:0;font-size:13px;line-height:1.2;width:104px;color:#111}
-.sl{position:absolute;font-size:12px;color:#555;transform-origin:left bottom;transform:rotate(-45deg);white-space:nowrap}
+.sl{position:absolute;font-size:13px;color:#555;transform-origin:left bottom;transform:rotate(-45deg);white-space:nowrap}
 .cell{position:absolute;border:0;padding:0;background:transparent;cursor:pointer;opacity:0;transition:opacity .5s ease}
 .cell.sel{outline:1.5px solid #B7A3EC;outline-offset:2px;border-radius:6px}
 .rline{position:absolute;left:0;right:0;height:1px;background:#EEE}
 .tcol{position:absolute;border:0;padding:0;background:transparent;cursor:pointer;border-radius:8px}
 .tcol.sel{background:rgba(183,163,236,.18)}
-.hist .hch button{min-height:44px;padding:0 12px;border:0;border-radius:10px;font-family:inherit;font-size:14px;font-weight:500;color:#111;cursor:pointer;background:#F3F3F3;transition:background .4s ease}
+.hist .hch button{min-height:44px;padding:0 14px;border:0;border-radius:10px;font-family:inherit;font-size:17px;font-weight:400;color:#111;cursor:pointer;background:#F3F3F3;transition:background .4s ease}
 .hfield{position:relative;width:342px;height:470px;flex-shrink:0;border-bottom:1px solid #DADADA;overflow:hidden}
 /* symptoms are squares in Lived: the shape around a day is a square, its size = number of symptoms */
 .hfield .hh{position:absolute;border-radius:20%;transition:left .6s cubic-bezier(.65,0,.35,1),top .6s cubic-bezier(.65,0,.35,1),background .4s ease,width .5s ease,height .5s ease,opacity .5s ease}
@@ -237,7 +269,7 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 @keyframes breathe{0%,100%{scale:1}50%{scale:1.09}}
 .hfield .hh.sel{animation-duration:1.6s;filter:saturate(1.3)}
 @media (prefers-reduced-motion:reduce){.hfield .hh{animation:none}}
-.hcard .hrow2{display:flex;align-items:flex-start;gap:12px;font-size:16px;line-height:1.4;margin:0 0 14px}
+.hcard .hrow2{display:flex;align-items:flex-start;gap:12px;font-size:17px;line-height:1.4;margin:0 0 14px}
 .hcard .hrow2 svg{width:26px;height:26px;flex:none}
 .hcard small{display:block;color:#8a8a8a;font-size:13px;margin:0 0 16px}
 
@@ -247,7 +279,7 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
 .hist .hlg div{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .hist .hlg i{border-radius:50%;display:flex;align-items:center;justify-content:center}
 .hist .hlg i::after{content:"";width:6px;height:6px;border-radius:50%;background:#111}
-.hist .hsum{font-size:15px;line-height:1.4;min-height:42px;transition:opacity .35s ease}
+.hist .hsum{font-size:17px;line-height:1.4;min-height:42px;transition:opacity .35s ease}
 .under{font-size:13px;color:#666;display:flex;gap:16px;align-items:center}
 .under a{color:#111;cursor:pointer;text-decoration:underline}
 </style>
@@ -296,7 +328,7 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
   <!-- gender -->
   <section class="scr" data-id="gender" data-p=".5">
     <h1>Help us know more about you.</h1>
-    <h2 style="top:354px">Who do you identify as:</h2>
+    <h2 style="top:341px">Who do you identify as:</h2>
     <div class="radios" data-group="gender">
       <div class="ra" data-v="nb"><i></i>Non-binary</div>
       <div class="ra" data-v="man"><i></i>Man</div>
@@ -316,7 +348,7 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
   <!-- cycle -->
   <section class="scr" data-id="cycle" data-p=".75">
     <h1>Would you like to include menstrual cycle tracking in your health history?</h1>
-    <h2 style="top:339px">How do you track your cycle?</h2>
+    <h2 style="top:341px">How do you track your cycle?</h2>
     <div class="radios" data-group="cycle">
       <div class="ra" data-v="app"><i></i>I use an app</div>
       <div class="ra" data-v="manual"><i></i>I track it manually</div>
@@ -332,7 +364,8 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
   <section class="scr" data-id="life" data-d="1" id="life">
     <p class="dt" id="lifeT">A few things your phone told us. Help us complete the rest of your day:</p>
     <div id="bubs"></div>
-    <button class="btn pri low" id="lCont">Continue</button>
+    <button class="mic" id="lMic" aria-label="Say it instead"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="btn pri low withmic" id="lCont">Continue</button>
   </section>
 
   <!-- symptoms -->
@@ -340,7 +373,8 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
     <p class="dt">How do you feel today? Help us find out.</p>
     <div class="box" id="boxW" style="top:326px"></div>
     <div class="box" id="boxR" style="top:484px"></div>
-    <button class="btn pri low" id="sCont">Continue</button>
+    <button class="mic" id="sMic" aria-label="Say it instead"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="btn pri low withmic" id="sCont">Continue</button>
   </section>
 
   <!-- where -->
@@ -397,6 +431,16 @@ h2{position:absolute;left:30px;font-weight:400;font-size:21px;line-height:26px;m
   <div class="iscrim" id="iscrim"></div>
   <div class="ios" id="ios"></div>
   <div class="toast" id="toast"></div>
+  <!-- voice: she says it instead of tapping -->
+  <div class="voice" id="voice">
+    <button class="back" id="vClose" aria-label="Close" style="position:absolute;left:30px;top:78px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>
+    <p class="vt" id="vTitle"></p>
+    <p class="vh" id="vHint"></p>
+    <div class="vtext" id="vText"></div>
+    <div class="vmic" id="vMic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+    <p class="vstate" id="vState"></p>
+    <button class="btn pri" id="vDone" style="position:absolute;left:30px;width:330px;top:736px">Done</button>
+  </div>
 
   <!-- logo pieces -->
   <div class="q" style="background:var(--P)"><b>L</b></div>
@@ -421,21 +465,21 @@ const LIFE={ /* auto = from the phone; ask = she adds it */
   sleep:{auto:1,lab:'7 hours<br>sleep',name:'Sleep'},
   steps:{auto:1,lab:'6k steps<br>so far',name:'Steps'},
   cycle:{auto:1,lab:'',name:'Cycle',src:'from your cycle app'},
-  water:{q:'How much water did you drink today?',ask:'Add your<br>water intake',name:'Water',
-    o:[['Less than 1 L','Less than 1 L<br>water'],['1–2 L','1–2 Litre<br>water'],['2–3 L','2–3 Litre<br>water'],['3+ L','3+<br>Litre water']]},
-  day:{q:'How was your day overall?',ask:'Your day<br>overall?',name:'Sitting or standing',
-    o:[['Mostly sitting','Mostly<br>sitting'],['Sitting and walking','Sitting and<br>walking'],['Mostly standing or walking','Mostly<br>on my feet']]},
-  act:{q:'Did you do your exercises today?',ask:'Physical<br>activity',name:'Exercise',
-    o:[['All of them','Exercises<br>done'],['Some of them','Some<br>exercises'],['Not today','No exercises<br>today']]},
-  meals:{q:'How many meals did you have today?',ask:'Add your<br>meals',name:'Meals',
-    o:[['1','1<br>meal'],['2','2<br>meals'],['3','3<br>meals'],['4+','4+<br>meals']]},
+  water:{q:'How much water did you drink today?',ask:'Water',name:'Water',
+    o:[['Less than 1 litre','Less than<br>1 litre'],['1 to 2 litres','1 to 2<br>litres'],['2 to 3 litres','2 to 3<br>litres'],['More than 3 litres','More than<br>3 litres']]},
+  day:{q:'How was your day overall?',ask:'Sitting or<br>standing',name:'Sitting or standing',
+    o:[['Mostly sitting','Mostly<br>sitting'],['Sitting and walking','Sitting and<br>walking'],['Mostly standing or walking','Mostly<br>standing']]},
+  act:{q:'Did you do your exercises today?',ask:'Exercise',name:'Exercise',
+    o:[['I did all my exercises','All<br>exercises'],['I did some of my exercises','Some<br>exercises'],['I did no exercises today','No<br>exercises']]},
+  meals:{q:'How many meals did you have today?',ask:'Meals',name:'Meals',
+    o:[['1 meal','1<br>meal'],['2 meals','2<br>meals'],['3 meals','3<br>meals'],['4 meals or more','4 or more<br>meals']]},
   /* only asked when she said she lives with a related condition */
-  salt:{q:'Did you have extra salt today?',ask:'Add your<br>salt',name:'Salt',
+  salt:{q:'Did you have extra salt today?',ask:'Salt',name:'Salt',
     o:[['No extra salt','No extra<br>salt'],['Salty food','Salty<br>food'],['Salt tablets or electrolytes','Salt<br>tablets']]},
-  stress:{q:'How stressful was your day?',ask:'Your stress<br>today?',name:'Stress',
-    o:[['Calm','Calm<br>day'],['Some stress','Some<br>stress'],['Very stressful','Very<br>stressful']]},
-  sensory:{q:'Did you have sensory overload today?',ask:'Sensory<br>overload?',name:'Sensory overload',
-    o:[['Not really','No<br>overload'],['A little','Some<br>overload'],['A lot','A lot of<br>overload']]}
+  stress:{q:'How stressful was your day?',ask:'Stress',name:'Stress',
+    o:[['A calm day','Calm<br>day'],['Some stress','Some<br>stress'],['A very stressful day','Very<br>stressful']]},
+  sensory:{q:'Did you have sensory overload today?',ask:'Sensory<br>overload',name:'Sensory overload',
+    o:[['No overload','No<br>overload'],['A little overload','Some<br>overload'],['A lot of overload','A lot of<br>overload']]}
 };
 /* which condition brings which extra lifestyle question, and which extra symptoms */
 const COND_LIFE={POTS:['salt'],Anxiety:['stress'],ADHD:['sensory'],Autism:['sensory']};
@@ -572,10 +616,7 @@ $('#allow').onclick=async()=>{
   if(busy||dialog)return;
   const on=Object.keys(S.track).filter(k=>S.track[k]);
   if(!on.length){await ask({title:'Nothing selected',text:'Tap what Lived may read from your phone, or choose “I want no tracking”.',primary:'OK'});return;}
-  const r=await ios({title:'“Lived” would like to access your Health data',text:'Lived will read your '+andList(on.map(k=>TNAME[k]))+' to connect it with how you feel.'});
-  if(r==='allow'){toast('Access allowed');go('gender');return;}
-  const r2=await ask({title:'No access given',text:'Lived can still connect what you add yourself. You can allow tracking later in Settings.',primary:'Continue without tracking',secondary:'Try again'});
-  if(r2==='p'){setNoTrack();go('gender');}
+  go('gender');
 };
 $('#notrack').onclick=async()=>{
   if(busy||dialog)return;
@@ -614,9 +655,6 @@ $('#kCont').onclick=async()=>{if(busy||dialog)return;
 $('#kSkip').onclick=()=>{if(busy||dialog)return;S.cond.clear();afterCond();};
 $('#cCont').onclick=async()=>{
   if(busy||dialog)return;
-  if(S.cycle!=='app'){go('cond');return;}
-  const r=await ios({title:'“Lived” would like to read your cycle data',text:'Lived will read your cycle from Health to connect it with how you feel.'});
-  if(r==='allow')toast('Cycle app connected');else{S.cycle=null;toast('Cycle not connected');}
   go('cond');
 };
 $('#cSkip').onclick=()=>{S.cycle=null;go('cond');};
@@ -837,6 +875,35 @@ $('#lCont').onclick=async()=>{
   }else{$$('.bub').forEach((b,i)=>setTimeout(()=>{b.style.opacity=0;},i*60));await wait(900);}
   await wait(700);busy=false;go('sym');
 };
+
+/* ---------------- voice: she says it, the words appear, then the answers fill themselves ----------------
+   (prototype: listening is simulated with a sample sentence) */
+const VOICE={
+  life:{title:'Tell us about your day',color:'#F4A9C4',
+    hint:'Say how much water you drank, if you did your exercises, if you sat or stood most of the day, and how many meals you had.',
+    say:()=>{let t='I drank about one litre of water, I did some of my exercises, I sat most of the day and I had two meals.';
+      if(askKeys().includes('salt'))t+=' I didn’t have extra salt.';if(askKeys().includes('stress'))t+=' It was a calm day.';if(askKeys().includes('sensory'))t+=' I had a little sensory overload.';return t;},
+    fill:()=>({water:1,act:1,day:0,meals:1,salt:0,stress:0,sensory:1})},
+  sym:{title:'Tell us how you feel',color:'#F5D86A',
+    hint:'Say where in your body you feel pain, and how your body is reacting, for example dizzy, tired or a headache.',
+    say:()=>'My knees hurt and my joints too. I feel dizzy and I have a headache.',
+    fill:()=>({where:['Knees','Joints'],react:['Dizziness','Headache']})}};
+let vKind=null,vTimer=null;
+function openVoice(kind){if(busy||dialog||qOpen)return;vKind=kind;const V=VOICE[kind],el=$('#voice');
+  $('#vTitle').textContent=V.title;$('#vHint').textContent=V.hint;el.style.setProperty('--vc',V.color);
+  const words=V.say().split(' ');$('#vText').innerHTML=words.map(w=>`<span>${w} </span>`).join('');
+  $('#vState').textContent='Listening…';$('#vDone').disabled=true;el.classList.remove('done');el.classList.add('on');dialog=true;
+  const sp=[...$('#vText').querySelectorAll('span')];let i=0;clearInterval(vTimer);
+  setTimeout(()=>{vTimer=setInterval(()=>{if(i<sp.length){sp[i++].classList.add('in');}else{clearInterval(vTimer);el.classList.add('done');$('#vState').textContent='';$('#vDone').disabled=false;}},230);},700);}
+function closeVoice(){clearInterval(vTimer);$('#voice').classList.remove('on');dialog=false;}
+$('#vClose').onclick=closeVoice;
+$('#vDone').onclick=async()=>{const kind=vKind,f=VOICE[kind].fill();closeVoice();await wait(500);
+  if(kind==='life'){const t0=progress();
+    askKeys().forEach((k,j)=>{if(f[k]==null)return;S.ans[k]=f[k];const b=$(`.bub[data-k="${k}"]`);if(!b)return;
+      setTimeout(()=>{const sp=b.querySelector('span');sp.style.opacity=0;setTimeout(()=>{sp.innerHTML=bubLabel(k);sp.style.opacity=1;b.classList.add('f');},300);},j*220);});
+    report();await wait(askKeys().length*220+700);if(progress()!==t0)animateBubs(t0,progress());}
+  else{f.where.forEach(x=>S.where.add(x));f.react.forEach(x=>S.react.add(x));paintBoxes();report();}};
+$('#lMic').onclick=()=>openVoice('life');$('#sMic').onclick=()=>openVoice('sym');
 
 /* ---------------- symptoms ---------------- */
 function listOf(set){return[...set].join('\n');}
@@ -1082,13 +1149,47 @@ function focusP(s,first){
   });
   if(s&&!S.firstDay)$('#connT').textContent='Tap a diamond to see how your lifestyle and symptoms connect.';
 }
+/* ---- the why, with a real published source ---- */
+const SRC={/* [short name, link] */
+  raj:['Raj et al. 2020, Canadian Journal of Cardiology','https://doi.org/10.1016/j.cjca.2019.12.024'],
+  aut:['Hakim et al. 2017, American Journal of Medical Genetics','https://doi.org/10.1002/ajmg.c.31543'],
+  fat:['Hakim et al. 2017, American Journal of Medical Genetics','https://doi.org/10.1002/ajmg.c.31542'],
+  sleep:['Finan et al. 2013, The Journal of Pain','https://pmc.ncbi.nlm.nih.gov/articles/PMC4046588/'],
+  pt:['Engelbert et al. 2017, American Journal of Medical Genetics','https://doi.org/10.1002/ajmg.c.31545'],
+  gut:['Fikree et al. 2017, American Journal of Medical Genetics','https://doi.org/10.1002/ajmg.c.31546'],
+  cycle:['Hugon-Rodin et al. 2016, Orphanet Journal of Rare Diseases','https://pmc.ncbi.nlm.nih.gov/articles/PMC5020453/'],
+  head:['Castori et al. 2015, American Journal of Medical Genetics','https://doi.org/10.1002/ajmg.c.31426']};
+const WHYS={
+  pots:'Drinking enough and having extra salt raise the amount of blood in your body, which helps blood reach your head when you stand up. Many people with hEDS also have POTS, which makes this harder.',
+  heat:'Heat widens your blood vessels, so more blood stays in your legs and less reaches your head. People with hEDS often handle heat less well.',
+  hr:'In hEDS, the nervous system that controls heart rate and blood pressure often works harder, as in POTS. A high heart rate often comes with dizziness, palpitations or nausea.',
+  sleep:'Poor sleep makes the body more sensitive to pain. Studies show that a bad night predicts more pain the next day.',
+  fat:'Fatigue and brain fog in hEDS are linked to poor sleep, pain, doing too much or too little, and the nervous system that controls blood pressure.',
+  pt:'Regular exercise strengthens the muscles around loose joints. It is the main treatment for joint pain in hEDS.',
+  load:'Doing a lot, or staying in one position for a long time, puts strain on loose joints. Balancing activity and rest is part of physiotherapy for hEDS.',
+  gut:'Stomach and gut problems, like nausea, bloating and reflux, are common in hEDS, and the way you eat can affect them.',
+  cycle:'Many women with hEDS notice their symptoms get worse with hormone changes, for example just before their period.',
+  head:'Headaches, most often migraine, affect at least one in three people with hEDS.'};
+function whyOf(k,s){const g=PAIN.has(s)?'pain':s;
+  if(k==='cycle')return['cycle','cycle'];
+  if(g==='Fatigue'||g==='Brain fog')return['fat','fat'];
+  if(g==='Headache'||g==='Migraine')return k==='sleep'&&g==='Headache'?['sleep','sleep']:['head','head'];
+  if(k==='water'||k==='salt')return['pots','raj'];
+  if(k==='heat')return['heat','aut'];
+  if(k==='hr')return['hr','aut'];
+  if(k==='sleep')return['sleep','sleep'];
+  if(k==='act')return['pt','pt'];
+  if(k==='steps'||k==='day')return['load','pt'];
+  if(k==='meals')return['gut','gut'];
+  return null;}
+/* the card: the lifestyle, the symptom, why, and the source. No shapes. */
 function openSheet(k,s){
-  const w=whyFor(k,s);
-  $('#sheet').innerHTML=`<div class="row3"><svg class="mini" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="${C.K}"/></svg><b>${LIFE[k].name}</b>
-    <svg class="mini" viewBox="0 0 26 26"><rect x="6" y="6" width="14" height="14" rx="3" fill="${C.G}" transform="rotate(45 13 13)"/></svg>
-    <svg class="mini" viewBox="0 0 26 26"><rect x="1" y="1" width="24" height="24" rx="5" fill="${C.Y}"/></svg><b>${s}</b></div>
-    <small style="color:#111;font-size:15px;margin:-4px 0 12px">${stand(k,s)||''}</small>
-    <p>${w||'[Why: to write, with a real source]'}</p><small>Source: [to add]</small>
+  const wy=whyOf(k,s),today=stand(k,s)||LIFE[k].name;
+  const sym=typeof symName==='function'?symName(s):s;
+  $('#sheet').innerHTML=`<div class="qrow"><p class="qh">${sym} and ${LIFE[k].name.toLowerCase()}</p>${wy?`<a class="srcic" href="${SRC[wy[1]][1]}" target="_blank" rel="noopener" aria-label="Source: ${SRC[wy[1]][0]}" title="${SRC[wy[1]][0]}"><svg viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4v4M13 3 7.5 8.5M12 9.5V13H3V4h3.5"/></svg></a>`:''}</div>
+    <div class="wl2"><small><svg class="wic" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="${C.K}"/></svg>Your lifestyle</small>${today}</div>
+    <div class="wl2"><small><svg class="wic" viewBox="0 0 12 12"><rect x=".5" y=".5" width="11" height="11" rx="2.5" fill="${C.Y}"/></svg>Symptom</small>${sym}</div>
+    <div class="wl2 wlast"><small>Possible reasons</small>${wy?WHYS[wy[0]]:''}</div>
     <button class="btn pri" style="width:100%" id="shClose">Got it</button>`;
   $('#sheet').classList.add('on');$('#scrim').classList.add('on');$('#shClose').onclick=closeSheet;
 }
@@ -1125,10 +1226,10 @@ const HIST_ITEMS=[
   {id:'steps',track:'steps',std:'9,000+ steps the day before',label:'Steps',color:'#86A874',rgb:'134,168,116',axis:'Steps the day before',lo:'1,000',hi:'12,000',min:1,max:12,val:(d,p)=>p?p.steps:null,hit:v=>v>=9,show:v=>v+'k steps the day before'},
   {id:'hr',track:'hr',std:'Resting heart rate 85+ bpm',label:'Heart rate',color:'#B7A3EC',rgb:'183,163,236',axis:'Resting heart rate',lo:'60 bpm',hi:'90 bpm',min:60,max:90,val:d=>d.hr,hit:v=>v>=85,show:v=>v+' bpm resting heart rate'},
   {id:'weather',track:'weather',std:'24° or warmer',label:'Temperature',color:'#F5D86A',rgb:'245,216,106',axis:'Temperature',lo:'0°',hi:'30°',min:0,max:30,val:d=>d.heat,hit:v=>v>=24,show:v=>v+'° outside'},
-  catItem('water','Water','Water',['Less than 1 L','1–2 L','2–3 L','3+ L'],v=>v<=1),
+  catItem('water','Water','Water',['Less than 1 litre','1 to 2 litres','2 to 3 litres','More than 3 litres'],v=>v<=1),
   catItem('act','Exercise','Exercise',['All of them','Some of them','Not today'],v=>v>=1),
   catItem('day','Sitting or standing','Sitting or standing',['Mostly sitting','Both','Mostly standing'],v=>v!==1),
-  catItem('meals','Meals','Meals',['1','2','3','4+'],v=>v===0||v===3),
+  catItem('meals','Meals','Meals',['1 meal','2 meals','3 meals','4 meals or more'],v=>v===0||v===3),
   catItem('salt','Salt','Salt',['No extra','Salty food','Tablets'],v=>v===0),
   catItem('stress','Stress','Stress',['Calm','Some','Very stressful'],v=>v===2),
   catItem('sensory','Sensory overload','Sensory overload',['Not really','A little','A lot'],v=>v===2)];
@@ -1232,9 +1333,9 @@ const SYMNAME={Joints:'Joint pain',Knees:'Knee pain',Muscles:'Muscle pain',Shoul
 const symName=sy=>SYMNAME[sy]||sy;
 function histItem(i){const x=H.items[i],c=x.c,sy=H.sym,ss=SYMSAY[sy]||('you had '+sy.toLowerCase()),ds=DAYSAY[x.it.id]||x.it.std.toLowerCase();
   $$('.rings .trk').forEach(t=>t.classList.toggle('sel',+t.dataset.i===i));
-  $('#sheet').innerHTML=`<p class="qh" style="margin-bottom:14px">${symName(sy)} and ${x.it.label.toLowerCase()}</p>
-    <p style="font-size:17px;line-height:1.45;margin:0 0 18px">${cap1(ss)} on ${c.w===c.nw?'all '+c.nw:c.w+' of the '+c.nw} days ${ds}.</p>
-    <button class="btn pri" style="width:100%;margin-top:10px" id="shClose">Close</button>`;
+  $('#sheet').innerHTML=`<p class="qh">${symName(sy)} and ${x.it.label.toLowerCase()}</p>
+    <p style="font-size:17px;line-height:1.45;margin:0 0 24px">${cap1(ss)} on ${c.w===c.nw?'all '+c.nw:c.w+' of the '+c.nw} days ${ds}.</p>
+    <button class="btn pri" style="width:100%" id="shClose">Close</button>`;
   $('#sheet').classList.add('on','hcard');$('#scrim').classList.add('on');
   $('#shClose').onclick=()=>{closeSheet();$('#sheet').classList.remove('hcard');$$('.rings .trk').forEach(t=>t.classList.remove('sel'));};}
 /* all her symptoms with relationships, in a sheet (radios on the right) */
