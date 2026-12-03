@@ -110,7 +110,8 @@ h2{position:absolute;left:30px;font-weight:500;font-size:22px;line-height:28px;m
 .conds .tc{position:static}
 .conds .tc.other{border-style:dashed}
 .conds .tc input{border:0;outline:none;font:inherit;font-size:17px;width:120px;background:transparent}
-.tlist{position:absolute;left:30px;right:30px;top:306px;display:flex;flex-direction:column;gap:20px}
+.tlist{position:absolute;left:30px;right:30px;top:306px;display:flex;flex-direction:column;gap:16px}
+.tlist .note{position:static;text-align:left}
 .tlist .conds{position:static}
 .tlist .tc{width:100%;box-sizing:border-box}   /* access options: all the same width */
 .tnote{font-size:17px;color:#8a8a8a}
@@ -135,6 +136,8 @@ h2{position:absolute;left:30px;font-weight:500;font-size:22px;line-height:28px;m
 .bub{position:absolute;width:95px;height:95px;margin:-47.5px 0 0 -47.5px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.25;cursor:pointer;user-select:none;
   transition:left 1.2s var(--sm),top 1.2s var(--sm),width 1.2s var(--sm),height 1.2s var(--sm),margin 1.2s var(--sm),background .7s ease,border-color .7s ease,opacity .7s ease,transform 1.2s var(--sm)}
 .bub.f{background:var(--K);border-color:var(--K)}
+/* from the phone: pale pink · her own answers: full pink */
+.bub.f.a{background:var(--Kf);border-color:var(--Kf)}
 #bubs .bub{touch-action:none}
 .bub.drag{cursor:grabbing;z-index:2}
 #bubs.sm .bub{width:84px;height:84px;margin:-42px 0 0 -42px;font-size:13px}
@@ -317,7 +320,7 @@ h2{position:absolute;left:30px;font-weight:500;font-size:22px;line-height:28px;m
 
   <!-- intro -->
   <section class="scr" data-id="intro">
-    <h1 style="top:78px">For adults with hEDS, to help manage their condition.</h1>
+    <h1 style="top:78px">For adults with hEDS, to help manage your condition.</h1>
     <button class="btn pri low" id="iNext" style="opacity:0;pointer-events:none;animation:none;transition:opacity .9s ease;display:flex;align-items:center;justify-content:center;gap:10px">Proceed next <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h12M9.5 3.5 14 8l-4.5 4.5"/></svg></button>
   </section>
 
@@ -332,6 +335,7 @@ h2{position:absolute;left:30px;font-weight:500;font-size:22px;line-height:28px;m
         <div class="tc on" data-k="sleep">Track your sleep schedule</div>
         <div class="tc" data-k="weather">Record the weather of your area</div>
       </div>
+      <div class="note">→ Tap to select / deselect</div>
     </div>
     <div class="btns"><button class="btn pri" id="allow">Allow access</button><button class="btn sec" id="notrack">I want no tracking</button></div>
   </section>
@@ -472,16 +476,16 @@ const scr=id=>$(`.scr[data-id="${id}"]`);
 /* ---------------- state ---------------- */
 const LIFE={ /* auto = from the phone; ask = she adds it */
   hr:{auto:1,lab:'72 BPM<br>Heart rate',name:'Heart rate'},
-  heat:{auto:1,lab:'32°<br>recorded',name:'Temperature'},
+  heat:{auto:1,lab:'Weather<br>32°C',name:'Temperature'},
   sleep:{auto:1,lab:'7 hours<br>sleep',name:'Sleep'},
   steps:{auto:1,lab:'6k steps<br>so far',name:'Steps'},
   cycle:{auto:1,lab:'',name:'Cycle',src:'from your cycle app'},
   water:{q:'How much water did you drink today?',ask:'Water',name:'Water',
     o:[['Less than 1 litre','Less than<br>1 litre'],['1 to 2 litres','1 to 2<br>litres'],['2 to 3 litres','2 to 3<br>litres'],['More than 3 litres','More than<br>3 litres']]},
-  day:{q:'How was your day overall?',ask:'Sitting or<br>standing',name:'Sitting or standing',
+  day:{q:'Were you mostly sitting or standing today?',ask:'Sitting or<br>standing',name:'Sitting or standing',
     o:[['Mostly sitting','Mostly<br>sitting'],['Sitting and walking','Sitting and<br>walking'],['Mostly standing or walking','Mostly<br>standing']]},
-  act:{q:'Did you do your exercises today?',ask:'Exercise',name:'Exercise',
-    o:[['I did all my exercises','All<br>exercises'],['I did some of my exercises','Some<br>exercises'],['I did no exercises today','No<br>exercises']]},
+  act:{q:'Did you exercise today?',ask:'Exercise',name:'Exercise',
+    o:[['Yes, a lot','A lot of<br>exercise'],['Yes, a little','A little<br>exercise'],['No, not today','No<br>exercise']]},
   meals:{q:'How many meals did you have today?',ask:'Meals',name:'Meals',
     o:[['1 meal','1<br>meal'],['2 meals','2<br>meals'],['3 meals','3<br>meals'],['4 meals or more','4 or more<br>meals']]},
   /* only asked when she said she lives with a related condition */
@@ -707,7 +711,7 @@ HOOK.grid=async()=>{
 let qOpen=null;
 function autoLab(k){const a=S.auto;
   if(k==='hr')return`${a.hr} BPM<br>Heart rate`;
-  if(k==='heat')return`${a.heat}°<br>recorded`;
+  if(k==='heat')return`Weather<br>${a.heat}°C`;
   if(k==='sleep')return`${a.sleep} hours<br>sleep`;
   if(k==='steps')return`${a.steps}k steps<br>so far`;
   if(k==='cycle'){const d=a.cycleDay;
@@ -718,7 +722,7 @@ function bubLabel(k){const L=LIFE[k];if(L.auto)return autoLab(k);const a=S.ans[k
 function buildBubs(){
   const box=$('#bubs');box.innerHTML='';box.classList.toggle('sm',many());
   visibleKeys().forEach(k=>{const b=document.createElement('div');b.className='bub';b.dataset.k=k;b.innerHTML=`<span>${bubLabel(k)}</span>`;
-    if(LIFE[k].auto||S.ans[k]!=null)b.classList.add('f');
+    if(LIFE[k].auto)b.classList.add('f','a');else if(S.ans[k]!=null)b.classList.add('f');
     b.onclick=()=>{if(DRAG.moved||DRAG.raf)return;if(qOpen||busy||dialog)return;if(LIFE[k].auto){toast(LIFE[k].name+' · '+(LIFE[k].src||'from your phone'));return;}openQ(k);};
     b.style.transition='none';b.style.opacity=0;b.style.transform='scale(.85)';b.onpointerdown=e=>dragStart(e,b);box.appendChild(b);});
   layoutBubs(restPos(),true);
@@ -936,8 +940,8 @@ $('#lCont').onclick=async()=>{
    (prototype: listening is simulated with a sample sentence) */
 const VOICE={
   life:{title:'Tell us about your day',color:'#F4A9C4',
-    hint:'Say how much water you drank, if you did your exercises, if you sat or stood most of the day, and how many meals you had.',
-    say:()=>{let t='I drank about one litre of water, I did some of my exercises, I sat most of the day and I had two meals.';
+    hint:'Say how much water you drank, if you exercised, if you sat or stood most of the day, and how many meals you had.',
+    say:()=>{let t='I drank about one litre of water, I exercised a little, I sat most of the day and I had two meals.';
       if(askKeys().includes('salt'))t+=' I didn’t have extra salt.';if(askKeys().includes('stress'))t+=' It was a calm day.';if(askKeys().includes('sensory'))t+=' I had a little sensory overload.';return t;},
     fill:()=>({water:1,act:1,day:0,meals:1,salt:0,stress:0,sensory:1})},
   sym:{title:'Tell us how you feel',color:'#F5D86A',
@@ -1109,7 +1113,7 @@ function stand(k,s){const a=S.ans,au=S.auto,g=PAIN.has(s)?'pain':s;
     case 'sleep':return au.sleep<6.5?`${au.sleep} hours of sleep`:null;
     case 'steps':{if(au.steps>=9)return`${au.steps}k steps today`;const y=S.hist[0],y2=S.hist[1];
       if(y&&y.steps>=9)return`${y.steps}k steps yesterday`;if(g==='pain'&&y2&&y2.steps>=9)return`${y2.steps}k steps two days ago`;return null;}
-    case 'act':if(a.act==null)return null;return a.act===1?'Only some of your exercises today':a.act===2?'No exercises today':null;
+    case 'act':if(a.act==null)return null;return a.act===1?'A little exercise today':a.act===2?'No exercise today':null;
     case 'day':if(a.day==null)return null;
       if(g==='pain'&&a.day!==1)return a.day===0?'Mostly sitting today':'Mostly on your feet today';
       if(g==='Fatigue'&&a.day===2)return'Mostly on your feet today';return null;
@@ -1274,7 +1278,7 @@ function makeLong(n){const r=(a,b)=>a+Math.random()*(b-a),ri=k=>Math.floor(Math.
     if(Math.random()<.22)names.push(extra[Math.floor(Math.random()*extra.length)]);
     d.syms=[...new Set(names)].slice(0,4);d.n=d.syms.length;});
   return days;}
-const STD={water:'Less than 2 L of water',act:'Some or none of your exercises',day:'Mostly sitting or mostly standing',meals:'1 meal, or 4+ meals',salt:'No extra salt',stress:'A very stressful day',sensory:'A lot of sensory overload'};
+const STD={water:'Less than 2 L of water',act:'A little or no exercise',day:'Mostly sitting or mostly standing',meals:'1 meal, or 4+ meals',salt:'No extra salt',stress:'A very stressful day',sensory:'A lot of sensory overload'};
 const catItem=(id,label,axis,opts,hit)=>({id,label,axis,std:STD[id],lo:opts[0],hi:opts[opts.length-1],min:0,max:opts.length-1,val:d=>d[id],color:'#B7A3EC',rgb:'183,163,236',
   hit,show:v=>opts[v],ask:true});
 const HIST_ITEMS=[
@@ -1376,7 +1380,7 @@ function drawHist(){
 }
 /* the numbers behind one ring, said as plain sentences about her */
 const DAYSAY={sleep:'you slept under 6.5 hours',steps:'you walked 9,000 steps or more the day before',hr:'your resting heart rate was 85 bpm or more',
-  weather:'it was 24° or warmer',water:'you drank less than 2 L of water',act:'you did only some or none of your exercises',
+  weather:'it was 24° or warmer',water:'you drank less than 2 L of water',act:'you exercised a little or not at all',
   day:'you were mostly sitting or mostly standing',meals:'you had only 1 meal, or 4 or more',salt:'you had no extra salt',
   stress:'your day was very stressful',sensory:'you had a lot of sensory overload'};
 const SYMSAY={Dizziness:'you felt dizzy',Fatigue:'you felt tired',Joints:'your joints hurt',Knees:'your knees hurt',Muscles:'your muscles hurt',
