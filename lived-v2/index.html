@@ -26,9 +26,9 @@ body{margin:0;min-height:100vh;background:#ECECEC;display:flex;flex-direction:co
 .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:212px;height:30px;background:#000;border-radius:0 0 20px 20px;z-index:20}
 .status{position:absolute;top:13px;left:36px;right:26px;display:flex;justify-content:space-between;font-size:17px;font-weight:500;z-index:19}
 .status svg{height:12px}
-html.onphone,html.onphone body{height:100%;overflow:hidden;overscroll-behavior:none;background:#fff}
-html.onphone body{padding:0;display:block;min-height:0}
-html.onphone .phone{position:absolute;left:50%;top:0;border-radius:0;box-shadow:none;transform-origin:top center}
+html.onphone,html.onphone body{background:#fff;overflow-x:hidden;overscroll-behavior:none}
+html.onphone body{padding:0;display:block;min-height:0;position:relative}
+html.onphone .phone{position:absolute;left:0;top:0;border-radius:0;box-shadow:none;transform-origin:top left}
 html.onphone .notch,html.onphone .status,html.onphone .home,html.onphone .under{display:none}
 .home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#111;z-index:19}
 
@@ -201,7 +201,7 @@ h2{position:absolute;left:30px;font-weight:500;font-size:22px;line-height:28px;m
 .qsh .radios{position:static;width:100%;margin-top:-6px}
 .qsh .ra{flex-direction:row-reverse;justify-content:space-between;width:100%;height:44px}
 .bub.pick{border-color:var(--K);border-width:2px}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.12);padding:32px 30px 40px;transform:translateY(100%);transition:transform .8s var(--sm)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.12);padding:32px 30px 40px;transform:translateY(calc(100% + 60px));transition:transform .8s var(--sm)}
 .sheet.on{transform:none}
 .sheet .wl2{font-size:17px;line-height:1.4;margin:0 0 16px}
 .sheet .wl2 small{display:flex;align-items:center;gap:6px;color:#8a8a8a;font-size:13px;margin:0 0 4px}
@@ -736,7 +736,7 @@ function clusterPos(ref){ref=ref||POS_A;/* honeycomb, closest to the middle firs
   use.sort((a,b)=>Math.hypot(b[0]-C0[0],b[1]-C0[1])-Math.hypot(a[0]-C0[0],a[1]-C0[1])).forEach(cell=>{
     let bi=0,bd=1e9;left.forEach((k,i)=>{const d=Math.hypot(ref[k][0]-cell[0],ref[k][1]-cell[1]);if(d<bd){bd=d;bi=i;}});P[left[bi]]=cell;left.splice(bi,1);});
   return P;}
-function ringPos(){if(many())return clusterPos();const vk=visibleKeys(),R0=Math.max(122,Math.ceil(MIN_D/(2*Math.sin(Math.PI/Math.max(3,vk.length-1))))+3),C0=[189,462+(R0-122)*.5];
+function ringPos(){if(many())return clusterPos();const vk=visibleKeys(),R0=Math.max(122,Math.ceil(MIN_D/(2*Math.sin(Math.PI/Math.max(3,vk.length-1))))+3),C0=[189,Math.min(BBOT()-R0,Math.max(BTOP()+R0,462+(R0-122)*.5))];
   /* the bubble that starts closest to the middle takes the centre, so nothing has to swap */
   const mid=vk.reduce((m,k)=>Math.hypot(POS_A[k][0]-C0[0],POS_A[k][1]-C0[1])<Math.hypot(POS_A[m][0]-C0[0],POS_A[m][1]-C0[1])?k:m,vk[0]);
   const keys=vk.filter(k=>k!==mid);
@@ -752,13 +752,15 @@ const progress=()=>{const a=askKeys();return a.filter(k=>S.ans[k]!=null).length/
 const many=()=>visibleKeys().length>9;
 let MIN_D=103;                                    /* bubble 95 + a little air (92 for the smaller bubbles) */
 const bubR=()=>many()?42:47.5;
+/* circles keep 16px from the text above (ends at 274) and the buttons below (start at 736) */
+const BTOP=()=>274+16+bubR(),BBOT=()=>736-16-bubR();
 function resolve(P){MIN_D=many()?97:103;const ks=Object.keys(P);
   for(let it=0;it<80;it++){let moved=false;
     for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const a=P[ks[i]],b=P[ks[j]];
       let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d>=MIN_D)continue;
       if(d<.01){dx=1;dy=0;d=1;}const o=(MIN_D-d)/2+.5,ux=dx/d,uy=dy/d;
       a[0]-=ux*o;a[1]-=uy*o;b[0]+=ux*o;b[1]+=uy*o;moved=true;}
-    ks.forEach(k=>{const p=P[k];p[0]=Math.min(338,Math.max(52,p[0]));p[1]=Math.min(680,Math.max(300,p[1]));});
+    ks.forEach(k=>{const p=P[k];p[0]=Math.min(338,Math.max(52,p[0]));p[1]=Math.min(BBOT(),Math.max(BTOP(),p[1]));});
     if(!moved)break;}
   return P;}
 function posAt(t){const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,P={};
@@ -851,7 +853,7 @@ function dragMove(e){
   if(!DRAG.moved&&Math.hypot(e.clientX-DRAG.start[0],e.clientY-DRAG.start[1])<6)return;
   if(!DRAG.moved){DRAG.moved=true;$(`.bub[data-k="${DRAG.k}"]`).classList.add('drag');if(!DRAG.raf)DRAG.raf=requestAnimationFrame(dragTick);}
   const x=(e.clientX-DRAG.r.left)/DRAG.sc+DRAG.off[0],y=(e.clientY-DRAG.r.top)/DRAG.sc+DRAG.off[1];
-  DRAG.P[DRAG.k]=[Math.min(338,Math.max(52,x)),Math.min(680,Math.max(300,y))];DRAG.V[DRAG.k]=[0,0];
+  DRAG.P[DRAG.k]=[Math.min(338,Math.max(52,x)),Math.min(BBOT(),Math.max(BTOP(),y))];DRAG.V[DRAG.k]=[0,0];
 }
 function dragEnd(e){
   if(e.pointerId!==DRAG.id)return;const b=e.currentTarget;
@@ -867,7 +869,7 @@ function dragTick(){
     const A=ks[i],B=ks[j],a=P[A],b=P[B];let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d>=d0)continue;
     if(d<.01){dx=1;dy=0;d=1;}const o=d0-d,ux=dx/d,uy=dy/d,fa=A===DRAG.k?0:B===DRAG.k?1:.5,fb=1-fa;
     a[0]-=ux*o*fa;a[1]-=uy*o*fa;b[0]+=ux*o*fb;b[1]+=uy*o*fb;still=false;}
-  ks.forEach(k=>{const p=P[k];p[0]=Math.min(338,Math.max(52,p[0]));p[1]=Math.min(680,Math.max(300,p[1]));
+  ks.forEach(k=>{const p=P[k];p[0]=Math.min(338,Math.max(52,p[0]));p[1]=Math.min(BBOT(),Math.max(BTOP(),p[1]));
     const el=$(`.bub[data-k="${k}"]`);if(el){el.style.left=p[0]+'px';el.style.top=p[1]+'px';}});
   if(DRAG.k||!still){DRAG.raf=requestAnimationFrame(dragTick);return;}
   /* she placed them: remember her layout */
@@ -1432,10 +1434,12 @@ start();
 </script>
 
 <script>
-/* on a phone the 390 × 844 screen is scaled to fit the real screen */
+/* on a phone: the screen fills the full width at true size; the drawn status-bar strip (top 47px) is left out,
+   the real phone shows its own. If the screen is shorter (Safari's bars), the page scrolls a little. */
+const CUT=31;
 function fitPhone(){if(!document.documentElement.classList.contains('onphone'))return;
-  const ph=document.getElementById('ph'),w=innerWidth,h=innerHeight,k=Math.min(w/390,h/844);
-  ph.style.transform=`translateX(-50%) scale(${k})`;ph.style.top=Math.max(0,(h-844*k)/2)+'px';}
+  const ph=document.getElementById('ph'),w=innerWidth,h=innerHeight,kw=w/390,k=Math.max(kw*.94,Math.min(kw,h/(844-CUT)));
+  ph.style.left=((w-390*k)/2)+'px';ph.style.transform=`scale(${k}) translateY(-${CUT}px)`;document.body.style.height=((844-CUT)*k)+'px';}
 addEventListener('resize',fitPhone);addEventListener('orientationchange',fitPhone);fitPhone();
 </script>
 </body>
