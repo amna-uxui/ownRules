@@ -126,6 +126,8 @@ h2{position:absolute;left:30px;font-weight:500;font-size:22px;line-height:28px;m
 .bub{position:absolute;width:95px;height:95px;margin:-47.5px 0 0 -47.5px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.25;cursor:pointer;user-select:none;
   transition:left 1.2s var(--sm),top 1.2s var(--sm),width 1.2s var(--sm),height 1.2s var(--sm),margin 1.2s var(--sm),background .7s ease,border-color .7s ease,opacity .7s ease,transform 1.2s var(--sm)}
 .bub.f{background:var(--K);border-color:var(--K)}
+#bubs .bub{touch-action:none}
+.bub.drag{cursor:grabbing;z-index:2}
 #bubs.sm .bub{width:84px;height:84px;margin:-42px 0 0 -42px;font-size:13px}
 .bub.gone{opacity:0;pointer-events:none}
 .bub.big{width:150px;height:150px;margin:-75px 0 0 -75px;font-size:17px;cursor:default}
@@ -708,8 +710,8 @@ function buildBubs(){
   const box=$('#bubs');box.innerHTML='';box.classList.toggle('sm',many());
   visibleKeys().forEach(k=>{const b=document.createElement('div');b.className='bub';b.dataset.k=k;b.innerHTML=`<span>${bubLabel(k)}</span>`;
     if(LIFE[k].auto||S.ans[k]!=null)b.classList.add('f');
-    b.onclick=()=>{if(qOpen||busy||dialog)return;if(LIFE[k].auto){toast(LIFE[k].name+' · '+(LIFE[k].src||'from your phone'));return;}openQ(k);};
-    b.style.transition='none';b.style.opacity=0;b.style.transform='scale(.85)';box.appendChild(b);});
+    b.onclick=()=>{if(DRAG.moved||DRAG.raf)return;if(qOpen||busy||dialog)return;if(LIFE[k].auto){toast(LIFE[k].name+' · '+(LIFE[k].src||'from your phone'));return;}openQ(k);};
+    b.style.transition='none';b.style.opacity=0;b.style.transform='scale(.85)';b.onpointerdown=e=>dragStart(e,b);box.appendChild(b);});
   layoutBubs(progPos(),true);
 }
 /* scattered at first; every answer pulls the bubbles a step closer to the circle */
@@ -820,6 +822,51 @@ HOOK.life=(dir)=>{
     $$('.bub').forEach((b,i)=>setTimeout(()=>{b.style.opacity='';b.style.transform='';},450+i*140));}
   else{const P=progPos();$$('.bub').forEach((b,i)=>{b.classList.remove('gone');const [x,y]=P[b.dataset.k];b.style.left=x+'px';b.style.top=y+'px';setTimeout(()=>{b.style.opacity='';b.style.transform='';},200+i*90);});}
 };
+/* ---- move the circles: pick one up, the others make room, let go and everything springs back ---- */
+const DRAG={k:null,moved:false,raf:0,P:null,V:null,H:null,off:[0,0],start:[0,0],id:null};
+function dragStart(e,b){
+  if(qOpen||busy||dialog||$('#qsheet').classList.contains('on'))return;
+  if($$('.bub').some(x=>x.getAnimations().some(a=>a.playState==='running')))return;
+  const k=b.dataset.k;if(!DRAG.H)DRAG.H=progPos();
+  if(!DRAG.P){DRAG.P={};DRAG.V={};$$('.bub').forEach(x=>{const q=x.dataset.k;DRAG.P[q]=[parseFloat(x.style.left),parseFloat(x.style.top)];DRAG.V[q]=[0,0];});}
+  const r=$('#bubs').getBoundingClientRect(),sc=r.width/$('#bubs').offsetWidth||1;
+  DRAG.sc=sc;DRAG.r=r;DRAG.k=k;DRAG.id=e.pointerId;DRAG.moved=false;DRAG.start=[e.clientX,e.clientY];
+  DRAG.off=[DRAG.P[k][0]-(e.clientX-r.left)/sc,DRAG.P[k][1]-(e.clientY-r.top)/sc];
+  try{b.setPointerCapture(e.pointerId);}catch(_){}
+  b.onpointermove=dragMove;b.onpointerup=b.onpointercancel=dragEnd;
+  $$('.bub').forEach(x=>x.style.transition='background .7s ease,border-color .7s ease,opacity .7s ease');
+}
+function dragMove(e){
+  if(e.pointerId!==DRAG.id||!DRAG.k)return;
+  if(!DRAG.moved&&Math.hypot(e.clientX-DRAG.start[0],e.clientY-DRAG.start[1])<6)return;
+  if(!DRAG.moved){DRAG.moved=true;$(`.bub[data-k="${DRAG.k}"]`).classList.add('drag');if(!DRAG.raf)DRAG.raf=requestAnimationFrame(dragTick);}
+  const x=(e.clientX-DRAG.r.left)/DRAG.sc+DRAG.off[0],y=(e.clientY-DRAG.r.top)/DRAG.sc+DRAG.off[1];
+  DRAG.P[DRAG.k]=[Math.min(338,Math.max(52,x)),Math.min(680,Math.max(300,y))];DRAG.V[DRAG.k]=[0,0];
+}
+function dragEnd(e){
+  if(e.pointerId!==DRAG.id)return;const b=e.currentTarget;
+  b.onpointermove=b.onpointerup=b.onpointercancel=null;b.classList.remove('drag');
+  DRAG.k=null;DRAG.id=null;if(!DRAG.raf){DRAG.P=DRAG.V=DRAG.H=null;$$('.bub').forEach(x=>x.style.transition='');}
+  /* a tap opens the question as before; the click that follows a drag is ignored */
+  if(DRAG.moved)setTimeout(()=>{DRAG.moved=false;},0);
+}
+function dragTick(){
+  const P=DRAG.P,V=DRAG.V,H=DRAG.H,ks=Object.keys(P),d0=bubR()*2+6;let still=true;
+  ks.forEach(k=>{if(k===DRAG.k)return;const p=P[k],v=V[k],h=H[k];
+    v[0]=(v[0]+(h[0]-p[0])*.06)*.8;v[1]=(v[1]+(h[1]-p[1])*.06)*.8;p[0]+=v[0];p[1]+=v[1];
+    if(Math.abs(v[0])+Math.abs(v[1])>.05||Math.hypot(h[0]-p[0],h[1]-p[1])>.5)still=false;});
+  /* the circles make room: nobody sits on anybody, the one in her finger never gets pushed */
+  for(let it=0;it<4;it++)for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){
+    const A=ks[i],B=ks[j],a=P[A],b=P[B];let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d>=d0)continue;
+    if(d<.01){dx=1;dy=0;d=1;}const o=d0-d,ux=dx/d,uy=dy/d,fa=A===DRAG.k?0:B===DRAG.k?1:.5,fb=1-fa;
+    a[0]-=ux*o*fa;a[1]-=uy*o*fa;b[0]+=ux*o*fb;b[1]+=uy*o*fb;still=false;}
+  ks.forEach(k=>{const p=P[k];p[0]=Math.min(338,Math.max(52,p[0]));p[1]=Math.min(680,Math.max(300,p[1]));
+    const el=$(`.bub[data-k="${k}"]`);if(el){el.style.left=p[0]+'px';el.style.top=p[1]+'px';}});
+  if(DRAG.k||!still){DRAG.raf=requestAnimationFrame(dragTick);return;}
+  /* everything is home again */
+  ks.forEach(k=>{const el=$(`.bub[data-k="${k}"]`);if(el){el.style.left=H[k][0]+'px';el.style.top=H[k][1]+'px';el.style.transition='';}});
+  DRAG.raf=0;DRAG.P=DRAG.V=DRAG.H=null;
+}
 function openQ(k){
   qOpen=k;const L=LIFE[k];const b=$(`.bub[data-k="${k}"]`);b.classList.add('pick');
   const sh=$('#qsheet');
